@@ -1,50 +1,17 @@
 // BlogSection.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-
-interface BlogPost {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  author: string;
-  date: string;
-}
-
-const allPosts: BlogPost[] = [
-  {
-    id: 1,
-    title: "Ridely Shines at Techstars Hackathon",
-    description:
-      "Our team showcased the Ridely platform at the Techstars Hackathon and earned 2nd place with a polished prototype that impressed judges and attendees alike.",
-    image: "/images/Techstars1.jpg",
-    author: "Trust Williams",
-    date: "May 10, 2025",
-  },
-  {
-    id: 2,
-    title: "Building Ridely in 3 Hours",
-    description:
-      "The journey to build a working version of Ridely in under three hours — from registration to real-time tracking, under intense hackathon pressure.",
-    image: "/images/Techstars2.jpg",
-    author: "Precious Obi",
-    date: "May 11, 2025",
-  },
-  {
-    id: 3,
-    title: "Teamwork That Delivered",
-    description:
-      "At the heart of our Hackathon success was a team that communicated, collaborated, and delivered under pressure — here's how we did it.",
-    image: "/images/Techstars3.jpg",
-    author: "Ridely Team",
-    date: "May 12, 2025",
-  },
-];
+import {
+  blogPosts,
+  formatPostDate,
+  postPath,
+  type BlogPost,
+} from "../Lib/blog";
 
 const POSTS_PER_PAGE = 2;
 
-const BlogSection: React.FC = () => {
+const BlogSection = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [paginatedPosts, setPaginatedPosts] = useState<BlogPost[]>([]);
@@ -54,14 +21,14 @@ const BlogSection: React.FC = () => {
     const timeout = setTimeout(() => {
       const start = (currentPage - 1) * POSTS_PER_PAGE;
       const end = start + POSTS_PER_PAGE;
-      setPaginatedPosts(allPosts.slice(start, end));
+      setPaginatedPosts(blogPosts.slice(start, end));
       setLoading(false);
     }, 800);
 
     return () => clearTimeout(timeout);
   }, [currentPage]);
 
-  const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
+  const totalPages = Math.ceil(blogPosts.length / POSTS_PER_PAGE);
 
   return (
     <section
@@ -105,6 +72,9 @@ const BlogSection: React.FC = () => {
                     <img
                       src={post.image}
                       alt={post.title}
+                      width={1200}
+                      height={630}
+                      loading="lazy"
                       className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div
@@ -124,7 +94,7 @@ const BlogSection: React.FC = () => {
                       className="mt-3 text-sm leading-relaxed flex-grow"
                       style={{ color: "#a0a0b0" }}
                     >
-                      {post.description}
+                      {post.excerpt}
                     </p>
                     <div
                       className="text-sm mt-5 pt-4 flex justify-between"
@@ -134,10 +104,10 @@ const BlogSection: React.FC = () => {
                       }}
                     >
                       <span>By {post.author}</span>
-                      <span>{post.date}</span>
+                      <span>{formatPostDate(post.date)}</span>
                     </div>
                     <Link
-                      to={`/blog/${post.id}`}
+                      to={postPath(post)}
                       className="mt-5 inline-flex items-center gap-1 font-semibold text-sm transition-colors hover:text-[#4d7dff]"
                       style={{ color: "#175aff" }}
                     >

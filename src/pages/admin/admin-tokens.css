@@ -1,0 +1,222 @@
+/* Ridely admin console tokens — Phase 1 design contract.
+   Dark is default (:root). Light mode inverts the ladder via `html.light`.
+   Token names stay identical across themes. Site accent wins: #175aff. */
+
+:root {
+  --canvas: #08090c;
+  --surface-1: #0e1014;
+  --surface-2: #14171d;
+  --surface-3: #1b1f27;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.12);
+
+  --text: rgba(242, 244, 247, 0.92);
+  --text-muted: rgba(242, 244, 247, 0.62);
+  --text-subtle: rgba(242, 244, 247, 0.4);
+  --text-disabled: rgba(242, 244, 247, 0.24);
+
+  --accent: #175aff;
+  --accent-hover: #4d7dff;
+  --success: #2bd98a;
+  --warning: #f5a524;
+  --danger: #ff5c5c;
+
+  --radius-input: 6px;
+  --radius-card: 10px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+
+  --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: dark;
+}
+
+html.light {
+  --canvas: #f3f4f6;
+  --surface-1: #ffffff;
+  --surface-2: #eceef2;
+  --surface-3: #dde1e8;
+  --border: rgba(12, 14, 20, 0.08);
+  --border-strong: rgba(12, 14, 20, 0.16);
+
+  --text: rgba(12, 14, 20, 0.92);
+  --text-muted: rgba(12, 14, 20, 0.62);
+  --text-subtle: rgba(12, 14, 20, 0.44);
+  --text-disabled: rgba(12, 14, 20, 0.28);
+
+  color-scheme: light;
+}
+
+/* Base scope for the console. Tabular numerals everywhere so money never jitters. */
+.adm-scope {
+  background: var(--canvas);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "cv11", "ss01", "tnum";
+  -webkit-font-smoothing: antialiased;
+}
+
+.adm-scope code,
+.adm-scope .adm-mono {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Type ramp */
+.adm-page-title {
+  font-size: 28px; line-height: 36px; letter-spacing: -0.02em; font-weight: 600;
+}
+.adm-section-heading {
+  font-size: 20px; line-height: 28px; letter-spacing: -0.01em; font-weight: 600;
+}
+.adm-card-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+.adm-body { font-size: 14px; line-height: 22px; }
+.adm-dense { font-size: 13px; line-height: 20px; }
+.adm-meta { font-size: 12px; line-height: 18px; color: var(--text-muted); }
+.adm-label {
+  font-size: 11px; line-height: 16px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-subtle); font-weight: 600;
+}
+.adm-hero-number {
+  font-size: 40px; line-height: 44px; letter-spacing: -0.03em; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Surfaces */
+.adm-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.adm-panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.adm-floating {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+}
+
+/* Buttons: exactly one primary per view. Secondary is surface-2 + border.
+   Destructive is danger text on transparent; filled only inside a modal. */
+.adm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 16px; border-radius: var(--radius-input);
+  font-size: 13px; font-weight: 600; line-height: 20px;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background 120ms var(--ease), color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+.adm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.adm-btn-primary { background: var(--accent); color: #fff; }
+.adm-btn-primary:hover { background: var(--accent-hover); }
+.adm-btn-secondary {
+  background: var(--surface-2); color: var(--text); border-color: var(--border);
+}
+.adm-btn-secondary:hover { border-color: var(--border-strong); }
+.adm-btn-danger-ghost { background: transparent; color: var(--danger); }
+.adm-btn-danger-ghost:hover { background: rgba(255, 92, 92, 0.1); }
+.adm-btn-danger-filled { background: var(--danger); color: #0b0c10; }
+.adm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Inputs */
+.adm-input {
+  height: 36px; width: 100%; padding: 0 12px;
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-input);
+  font-size: 13px; line-height: 20px;
+  transition: border-color 120ms var(--ease);
+}
+.adm-input::placeholder { color: var(--text-disabled); }
+.adm-input:focus { outline: none; border-color: var(--border-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.adm-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Status pill: 12% state background, full-strength text, 6px dot. Never colour alone. */
+.adm-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 10px; border-radius: var(--radius-pill);
+  font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap;
+}
+.adm-pill i {
+  width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: none;
+}
+.adm-pill-success { background: rgba(43, 217, 138, 0.12); color: var(--success); }
+.adm-pill-warning { background: rgba(245, 165, 36, 0.12); color: var(--warning); }
+.adm-pill-danger { background: rgba(255, 92, 92, 0.12); color: var(--danger); }
+.adm-pill-info { background: rgba(23, 90, 255, 0.12); color: var(--accent-hover); }
+.adm-pill-neutral { background: rgba(242, 244, 247, 0.08); color: var(--text-muted); }
+html.light .adm-pill-neutral { background: rgba(12, 14, 20, 0.07); }
+
+/* Delta chip */
+.adm-delta {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+  border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
+}
+.adm-delta-up { background: rgba(43, 217, 138, 0.12); color: var(--success); }
+.adm-delta-down { background: rgba(255, 92, 92, 0.12); color: var(--danger); }
+.adm-delta-flat { background: rgba(242, 244, 247, 0.08); color: var(--text-muted); }
+
+/* Table: 44px rows, sticky 36px header, right-aligned numerals. */
+.adm-table-wrap {
+  overflow: auto; border: 1px solid var(--border);
+  border-radius: var(--radius-card); background: var(--surface-1);
+}
+.adm-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+.adm-table thead th {
+  position: sticky; top: 0; z-index: 1;
+  height: 36px; padding: 0 16px; text-align: left;
+  font-size: 11px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-subtle); font-weight: 600;
+  background: var(--surface-1); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.adm-table thead th.adm-num, .adm-table tbody td.adm-num { text-align: right; }
+.adm-table tbody td { height: 44px; padding: 0 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.adm-table tbody tr:last-child td { border-bottom: none; }
+.adm-table tbody tr { transition: background 120ms var(--ease); }
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.adm-table tbody tr.adm-selected {
+  background: rgba(23, 90, 255, 0.08);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.adm-sort { opacity: 0; transition: opacity 120ms var(--ease); }
+.adm-table thead th:hover .adm-sort, .adm-table thead th[aria-sort="ascending"] .adm-sort,
+.adm-table thead th[aria-sort="descending"] .adm-sort { opacity: 1; }
+
+/* Skeleton: same dimensions as the real thing, zero layout shift. */
+.adm-skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: adm-shimmer 1.4s linear infinite;
+}
+@keyframes adm-shimmer { to { background-position: -200% 0; } }
+
+/* Chart */
+.adm-chart-grid { stroke: var(--text); stroke-opacity: 0.08; stroke-width: 1; }
+.adm-chart-axis { font-size: 11px; fill: var(--text-subtle); font-variant-numeric: tabular-nums; }
+
+/* Stale banner: persistent, subtle, never mistaken for live. */
+.adm-stale {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-input);
+  background: var(--surface-2); color: var(--text-muted);
+  font-size: 12px; line-height: 18px; padding: 8px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-scope *, .adm-scope *::before, .adm-scope *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .adm-skeleton { animation: none; }
+}

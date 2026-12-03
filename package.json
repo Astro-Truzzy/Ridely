@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "vercel dev",
+    "prebuild": "node generate-sitemap.cjs && node scripts/build-assets.cjs",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/prerender.cjs && node scripts/generate-route-html.cjs",
+    "prerender": "node scripts/prerender.cjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

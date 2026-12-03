@@ -8,12 +8,19 @@ import "./App.css";
 import WaitlistModal from "./Components/WaitlistModal";
 import Footer from "./Components/Footer";
 import ScrollToTop from "./Components/MoveToTop/ScrollToTop";
-import { Helmet } from "react-helmet";
-import { SITE_URL } from "./Lib/site";
+import {
+  Seo,
+  organizationSchema,
+  websiteSchema,
+  serviceSchema,
+  faqSchema,
+} from "./Lib/seo";
 import CookieNotice from "./Components/CookieNotice";
 import StickySignupBar from "./Components/StickySignupBar";
 import LazyMount from "./Components/LazyMount";
 import PageLoader from "./Components/PageLoader";
+import NotFound from "./Components/NotFound";
+import { faqs } from "./content/faq";
 import { usePageVisit } from "./hooks/usePageVisit";
 
 const StatsBar = lazy(() => import("./Components/StatsBar"));
@@ -37,6 +44,7 @@ const BlogDetail = lazy(() => import("./Components/BlogDetail"));
 const PrivacyPolicy = lazy(() => import("./Components/PrivacyPolicy"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminDesign = lazy(() => import("./pages/admin/_Design"));
 
 function MarketingSite() {
   usePageVisit();
@@ -49,14 +57,6 @@ function MarketingSite() {
       className="overflow-clip h-full pt-20"
       style={{ backgroundColor: "#0a0a0f" }}
     >
-      <Helmet>
-        <title>Ridely – Fast, Reliable, and Trackable Package Delivery</title>
-        <meta
-          name="description"
-          content="Ridely helps you send and receive parcels easily with real-time rider tracking, affordable rates, and low-risk delivery."
-        />
-        <link rel="canonical" href={`${SITE_URL}/`} />
-      </Helmet>
       <Navbar />
       <ScrollToTop />
       <WaitlistModal show={modalOpen} onClose={() => setModalOpen(false)} />
@@ -67,6 +67,17 @@ function MarketingSite() {
           path="/"
           element={
             <>
+              <Seo
+                title="Ridely — Package Delivery & Rider Tracking in Nigeria"
+                description="Send documents, food and parcels across Benin City, Lagos and Abuja with verified riders and live GPS tracking. Transparent pricing, 30-minute deliveries."
+                path="/"
+                jsonLd={[
+                  organizationSchema(),
+                  websiteSchema(),
+                  serviceSchema(),
+                  faqSchema(faqs),
+                ]}
+              />
               <Hero />
               <Suspense fallback={null}>
                 <StatsBar />
@@ -114,6 +125,7 @@ function MarketingSite() {
             </Suspense>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
@@ -153,6 +165,14 @@ function App() {
         element={
           <Suspense fallback={<PageLoader />}>
             <AdminLogin />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/admin/_design"
+        element={
+          <Suspense fallback={<PageLoader />}>
+            <AdminDesign />
           </Suspense>
         }
       />

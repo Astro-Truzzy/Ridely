@@ -707,28 +707,47 @@ begin
   end loop;
 end; $$;
 
+-- Names of the guard trigger(s) protecting an append-only table: user triggers
+-- whose function body mentions the append-only / reversal / adjustment rule.
+-- Single place defining the matcher, so disable and re-enable can never drift.
+create or replace function public._admin_guard_triggers(p_table regclass)
+returns text[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(t.tgname), '{}')
+  from pg_trigger t
+  where t.tgrelid = p_table
+    and not t.tgisinternal
+    and exists (
+      select 1 from pg_proc p
+      where p.oid = t.tgfoid
+        and (lower(p.prosrc) like '%append-only%'
+          or lower(p.prosrc) like '%reversal%'
+          or lower(p.prosrc) like '%adjustment%')
+    );
+$$;
+
 -- Delete rows from an append-only table by briefly disabling its guard
 -- trigger(s) for exactly one DELETE statement, then re-enabling them.
--- Only the trigger(s) whose function body contains the append-only marker are
--- touched; every other trigger on the table is left alone. The trigger is
--- restored even if the DELETE fails.
+-- Every other trigger on the table is left alone; the guard is restored even
+-- if the DELETE fails.
 create or replace function public._admin_delete_append_only(
   p_table regclass, p_col text, p_id text)
 returns void language plpgsql security definer set search_path = public as $$
 declare
-  trg text;
+  guards text[] := public._admin_guard_triggers(p_table);
+  trg    text;
 begin
-  for trg in
-    select t.tgname
-    from pg_trigger t
-    where t.tgrelid = p_table
-      and not t.tgisinternal
-      and exists (
-        select 1 from pg_proc p
-        where p.oid = t.tgfoid
-          and lower(p.prosrc) like '%append-only%'
-      )
-  loop
+  -- Fail loudly instead of tripping the guard: if we found no trigger to
+  -- disable, the protection is something else (RULE, policy, differently
+  -- worded function) and a raw DELETE would just error out mid-transaction.
+  -- The caller surfaces this message so the guard definition can be shared
+  -- and the matcher extended — never silently force-delete around it.
+  if guards = '{}' then
+    raise exception
+      'purge found no disableable guard trigger on % (protection may be a RULE/policy); refusing to force-delete blindly',
+      p_table;
+  end if;
+
+  foreach trg in array guards loop
     execute format('alter table %s disable trigger %I', p_table, trg);
   end loop;
 
@@ -738,33 +757,13 @@ begin
   exception when others then
     -- Restore the guard before the error propagates, so a failed purge
     -- never leaves the ledger unprotected.
-    for trg in
-      select t.tgname
-      from pg_trigger t
-      where t.tgrelid = p_table
-        and not t.tgisinternal
-        and exists (
-          select 1 from pg_proc p
-          where p.oid = t.tgfoid
-            and lower(p.prosrc) like '%append-only%'
-        )
-    loop
+    foreach trg in array guards loop
       execute format('alter table %s enable trigger %I', p_table, trg);
     end loop;
     raise;
   end;
 
-  for trg in
-    select t.tgname
-    from pg_trigger t
-    where t.tgrelid = p_table
-      and not t.tgisinternal
-      and exists (
-        select 1 from pg_proc p
-        where p.oid = t.tgfoid
-          and lower(p.prosrc) like '%append-only%'
-      )
-  loop
+  foreach trg in array guards loop
     execute format('alter table %s enable trigger %I', p_table, trg);
   end loop;
 end; $$;
@@ -776,42 +775,46 @@ end; $$;
 -- hard-deleting money history would both trip its trigger and destroy the
 -- ledger. If the profile's ledger balance still needs to go somewhere, post a
 -- reversal/adjustment row first.
-create or replace function public._admin_blocked_by_protected(p_id text)
+create or replace function public._admin_blocked_by_protected(p_id text, p_table regclass)
 returns text language plpgsql stable security definer set search_path = public as $$
 declare
-  v_cols  text[];
-  v_where text;
+  fk      record;
   v_count int;
+  v_total int := 0;
+  v_cols  text := '';
 begin
   if to_regclass('public.ledger_entries') is null then
     return null;
   end if;
 
-  -- Only reference owner columns that actually exist, so an unknown ledger
-  -- schema can neither crash this check nor block unrelated deletes.
-  select coalesce(array_agg(c.column_name::text), '{}') into v_cols
-  from information_schema.columns c
-  where c.table_schema = 'public'
-    and c.table_name = 'ledger_entries'
-    and c.column_name in (
-      'user_id', 'rider_id', 'account_id', 'profile_id',
-      'owner_id', 'customer_id'
-    );
+  -- Discover the REAL linkage: foreign keys from the ledger to the profile
+  -- table, instead of guessing column names. (Guessing user_id/rider_id/…
+  -- wrongly blocked deletes when the ledger used a different column name.)
+  -- No FK from the ledger to this profile = nothing to protect = no block;
+  -- any other guard (e.g. a trigger on the profile table itself) still
+  -- surfaces naturally via the caller's exception handler.
+  for fk in
+    select a.attname as col
+    from pg_constraint con
+    join pg_attribute a
+      on a.attrelid = con.conrelid and a.attnum = con.conkey[1]
+    where con.contype = 'f'
+      and con.conrelid = 'public.ledger_entries'::regclass
+      and con.confrelid = p_table
+      and array_length(con.conkey, 1) = 1
+  loop
+    execute format('select count(*) from public.ledger_entries where %I::text = $1', fk.col)
+      into v_count using p_id;
+    if v_count > 0 then
+      v_total := v_total + v_count;
+      v_cols := v_cols || format('%I (%s rows), ', fk.col, v_count);
+    end if;
+  end loop;
 
-  if v_cols = '{}' then
-    -- Ledger exists but names its owner column differently: refuse rather than
-    -- guess, so money history is never wiped by accident.
-    return 'profile is referenced by append-only ledger_entries; clear it with a reversal/adjustment row instead';
-  end if;
-
-  select string_agg(format('%I::text = $1', col), ' or ') into v_where
-  from unnest(v_cols) as col;
-
-  execute 'select count(*) from public.ledger_entries where ' || v_where
-    into v_count using p_id;
-
-  if v_count > 0 then
-    return 'ledger_entries is append-only; post a reversal/adjustment row instead';
+  if v_total > 0 then
+    return format(
+      'ledger_entries is append-only (%sstill references this profile); tick "Also delete ledger history" to purge it with the account',
+      v_cols);
   end if;
   return null;
 end; $$;
@@ -857,7 +860,8 @@ begin
   -- must be settled with a reversal/adjustment row first, never hard-deleted
   -- with the profile. Purge mode: skip the check and take the ledger too.
   if not p_purge_ledger then
-    block_reason := public._admin_blocked_by_protected(p_id);
+    block_reason := public._admin_blocked_by_protected(
+      p_id, ('public.' || v_table)::regclass);
     if block_reason is not null then
       return jsonb_build_object('deleted', false, 'error', block_reason);
     end if;
@@ -891,7 +895,8 @@ begin
     'public.admin_users(text, text, int, int)',
     'public.admin_wallet_balances(text, int, int)',
     'public.admin_delete_user(text, text, boolean)',
-    'public._admin_blocked_by_protected(text)',
+    'public._admin_blocked_by_protected(text, regclass)',
+    'public._admin_guard_triggers(regclass)',
     'public._admin_delete_append_only(regclass, text, text)',
     'public._admin_pk_of(regclass)',
     'public._admin_cascade_delete(regclass, text, int, boolean)'

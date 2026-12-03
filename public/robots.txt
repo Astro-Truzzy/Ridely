@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 
+# Never crawl the admin dashboard or the API.
 Disallow: /admin
 Disallow: /api/
 

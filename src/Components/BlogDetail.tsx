@@ -1,75 +1,12 @@
 // BlogDetail.tsx
-import React, { useState,useEffect } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Helmet } from "react-helmet";
-import { SITE_URL } from "../Lib/site";
 import { FaXTwitter } from "react-icons/fa6";
-import { FaLinkedin } from "react-icons/fa";
-import { FaFacebookSquare } from "react-icons/fa";
-
-
-
-
-interface BlogPostDetail {
-  id: number;
-  title: string;
-  content: string;
-  author: string;
-  date: string;
-  image: string;
-  tags?: string[];
-}
-
-const blogDetails: BlogPostDetail[] = [
-  {
-    id: 1,
-    title: "Ridely Shines at Techstars Hackathon",
-    content: `The Techstars Hackathon was a whirlwind of innovation, pressure, and breakthroughs — and Ridely made its mark in style. Competing alongside dozens of forward-thinking startups, our team delivered a polished prototype that caught the attention of judges and attendees alike.
-
-From real-time rider tracking to seamless delivery booking, we demonstrated how Ridely is reimagining last-mile logistics for individuals and small businesses. The feedback was overwhelmingly positive, with particular praise for our clean UX, practical value, and potential to scale.
-
-Participating in this hackathon wasn’t just about visibility — it was a catalyst. It validated our idea, stress-tested our execution under pressure, and connected us to a broader network of tech leaders and potential partners.
-
-As we continue building, the momentum from this event pushes us forward. Ridely isn’t just a delivery app — it’s a movement toward simpler, smarter, and safer logistics.`,
-    author: "Trust Williams",
-    date: "May 10, 2025",
-    image: "/images/Techstars1.jpg",
-    tags: ["Hackathon", "Tech", "Ridely", "Startup"],
-  },
-  {
-    id: 2,
-    title: "Building Ridely in 3 Hours",
-    content: `What can you really build in 3 hours? Turns out — quite a lot. With a clear vision and a focused team, Ridely’s prototype was developed in just a few intense hours at the Techstars Hackathon.
-
-Starting from scratch, we built the core of the Ridely app — user registration, package booking, distance-based cost calculation, and a responsive dashboard. It wasn’t perfect, but it was powerful.
-
-Every decision, from UI to backend logic, was driven by one goal: solve a real problem with as little friction as possible. By the end of the build, we had something that worked. And more importantly — something that felt like Ridely.
-
-This rapid build reminded us that startup success doesn’t always come from having all the answers, but from being willing to start small and iterate fast. The foundation was laid — and it’s only up from here.`,
-    author: "Precious Obi",
-    date: "May 11, 2025",
-    image: "/images/Techstars2.jpg",
-    tags: ["Development", "Startup", "Prototype", "Ridely"],
-  },
-  {
-    id: 3,
-    title: "Teamwork That Delivered",
-    content: `At the core of Ridely’s Hackathon success wasn’t just code — it was collaboration.
-
-Our diverse team — spanning frontend, backend, product design, and business strategy — worked together with the synergy of a seasoned startup. Despite the time pressure and high stakes, our shared clarity, mutual respect, and focus on solving real problems fueled our performance.
-
-Williams Trust, Ridely’s founder and team lead, set the tone with a compelling first pitch that anchored our direction. Unity Ekeoba, our full-stack developer, built our landing page from the ground up, translating vision into a functional, user-friendly experience. Lily Aikhomu, our business strategist, crafted a pitch deck that communicated both our solution and its potential with precision. And guiding us throughout the day was our mentor, Mr. Osinachi, whose insight into best practices helped us stay focused and aligned.
-
-This experience wasn’t just about delivering a project — it was about building a team. As we continue developing Ridely beyond the hackathon, we carry forward this same spirit of purpose-driven collaboration. Because in the end, it's not just about what we're building — but who we're building it with.
-
-`,
-    author: "Ridely Team",
-    date: "May 12, 2025",
-    image: "/images/Techstars3.jpg",
-    tags: ["Teamwork", "Culture", "Startup", "Ridely"],
-  },
-];
+import { FaFacebookSquare, FaLinkedin } from "react-icons/fa";
+import { blogPosts, findPost, formatPostDate, postPath } from "../Lib/blog";
+import { SITE_URL } from "../Lib/site";
+import { Seo, articleSchema, breadcrumbSchema } from "../Lib/seo";
 
 // Helper function to create share URLs
 const createShareUrl = (platform: string, url: string, title: string) => {
@@ -87,98 +24,118 @@ const createShareUrl = (platform: string, url: string, title: string) => {
   }
 };
 
-const BlogDetail: React.FC = () => {
+const BlogDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-const postId = parseInt(id || "", 10);
-const post = blogDetails.find((p) => String(p.id) === id);
+  const post = findPost(id);
 
-const [comments, setComments] = useState<{ name: string; comment: string }[]>(
-  []
-);
-const [commentInput, setCommentInput] = useState({ name: "", comment: "" });
-const [loading, setLoading] = useState(true);
-
-useEffect(() => {
-  setLoading(true);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  // Fake loading delay
-  const timeout = setTimeout(() => setLoading(false), 500);
-  return () => clearTimeout(timeout);
-}, [postId]);
-
-useEffect(() => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}, []);
-
-if (!post) {
-  return (
-    <div
-      className="p-10 text-center min-h-[60vh] flex flex-col items-center justify-center"
-      style={{ background: "#0a0a0f", color: "#ffffff" }}
-    >
-      <h2 className="text-2xl font-bold mb-4">Post Not Found</h2>
-      <p className="mb-6" style={{ color: "#a0a0b0" }}>
-        Sorry, the blog post you are looking for does not exist.
-      </p>
-      <button
-        type="button"
-        onClick={() => navigate("/")}
-        className="gradient-blue px-6 py-3 rounded-full font-semibold"
-      >
-        Back to Home
-      </button>
-    </div>
+  const [comments, setComments] = useState<{ name: string; comment: string }[]>(
+    []
   );
-}
+  const [commentInput, setCommentInput] = useState({ name: "", comment: "" });
+  const [loading, setLoading] = useState(true);
 
-if (loading) {
-  return (
-    <div
-      className="flex items-center justify-center h-[60vh]"
-      style={{ background: "#0a0a0f" }}
-    >
-      <div
-        className="animate-spin rounded-full h-12 w-12 border-t-4 border-opacity-50"
-        style={{ borderColor: "#175aff", borderTopColor: "transparent" }}
-      />
-    </div>
-  );
-}
+  useEffect(() => {
+    setLoading(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
-// Related posts (exclude current post, show max 2)
-const relatedPosts = blogDetails
-  .filter(
-    (p) => p.id !== postId && p.tags?.some((tag) => post.tags?.includes(tag))
-  )
-  .slice(0, 2);
+    // Fake loading delay
+    const timeout = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timeout);
+  }, [id]);
 
-const currentUrl = window.location.href;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-const handleCommentSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
-  if (commentInput.name.trim() && commentInput.comment.trim()) {
-    setComments([...comments, { ...commentInput }]);
-    setCommentInput({ name: "", comment: "" });
+  if (!post) {
+    return (
+      <>
+        <Seo
+          title="Post Not Found | Ridely Blog"
+          description="The article you are looking for does not exist."
+          noindex
+        />
+        <div
+          className="p-10 text-center min-h-[60vh] flex flex-col items-center justify-center"
+          style={{ background: "#0a0a0f", color: "#ffffff" }}
+        >
+          <h2 className="text-2xl font-bold mb-4">Post Not Found</h2>
+          <p className="mb-6" style={{ color: "#a0a0b0" }}>
+            Sorry, the blog post you are looking for does not exist.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="gradient-blue px-6 py-3 rounded-full font-semibold"
+          >
+            Back to Home
+          </button>
+        </div>
+      </>
+    );
   }
-};
 
+  if (loading) {
+    return (
+      <div
+        className="flex items-center justify-center h-[60vh]"
+        style={{ background: "#0a0a0f" }}
+      >
+        <div
+          className="animate-spin rounded-full h-12 w-12 border-t-4 border-opacity-50"
+          style={{ borderColor: "#175aff", borderTopColor: "transparent" }}
+        />
+      </div>
+    );
+  }
+
+  const postIndex = blogPosts.findIndex((p) => p.id === post.id);
+  const prevPost = postIndex > 0 ? blogPosts[postIndex - 1] : undefined;
+  const nextPost =
+    postIndex >= 0 && postIndex < blogPosts.length - 1
+      ? blogPosts[postIndex + 1]
+      : undefined;
+
+  // Related posts (exclude current post, show max 2)
+  const relatedPosts = blogPosts
+    .filter(
+      (p) => p.id !== post.id && p.tags?.some((tag) => post.tags?.includes(tag))
+    )
+    .slice(0, 2);
+
+  const canonicalPath = postPath(post);
+  const currentUrl = `${SITE_URL}${canonicalPath}`;
+  const displayDate = formatPostDate(post.date);
+
+  const handleCommentSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (commentInput.name.trim() && commentInput.comment.trim()) {
+      setComments([...comments, { ...commentInput }]);
+      setCommentInput({ name: "", comment: "" });
+    }
+  };
 
   return (
     <>
-      <Helmet>
-        <title>{post.title} | Ridely Blog</title>
-        <meta name="description" content={post.content.slice(0, 150)} />
-        <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={post.content.slice(0, 150)} />
-        <meta
-          property="og:image"
-          content={window.location.origin + post.image}
-        />
-        <link rel="canonical" href={`${SITE_URL}/blog/${post.id}`} />
-        <meta property="og:url" content={`${SITE_URL}/blog/${post.id}`} />
-      </Helmet>
+      <Seo
+        title={`${post.title} | Ridely Blog`}
+        description={post.excerpt}
+        path={canonicalPath}
+        image={post.image}
+        type="article"
+        publishedTime={post.date}
+        modifiedTime={post.date}
+        author={post.author}
+        jsonLd={[
+          articleSchema(post),
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/#Blogs" },
+            { name: post.title, path: canonicalPath },
+          ]),
+        ]}
+      />
       <div style={{ background: "#0a0a0f" }} className="min-h-screen py-10 px-4">
       <motion.section
         className="max-w-4xl mx-auto p-6 md:p-10 glass-card rounded-2xl my-6"
@@ -190,6 +147,8 @@ const handleCommentSubmit = (e: React.FormEvent) => {
         <img
           src={post.image}
           alt={post.title}
+          width={1200}
+          height={630}
           className="w-full h-64 md:h-96 object-cover rounded-xl mb-8"
         />
         <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
@@ -200,7 +159,9 @@ const handleCommentSubmit = (e: React.FormEvent) => {
           style={{ color: "#a0a0b0" }}
         >
           <span>By {post.author}</span>
-          <span>{post.date}</span>
+          <span>
+            <time dateTime={post.date}>{displayDate}</time>
+          </span>
         </div>
         <article
           className="whitespace-pre-line leading-relaxed mb-10 text-base md:text-lg"
@@ -211,18 +172,18 @@ const handleCommentSubmit = (e: React.FormEvent) => {
 
         {/* Pagination - Next/Previous */}
         <div className="flex justify-between mt-10 pt-6" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          {postId > 1 && (
+          {prevPost && (
             <Link
-              to={`/blog/${postId - 1}`}
+              to={postPath(prevPost)}
               className="font-medium transition-colors hover:text-[#4d7dff]"
               style={{ color: "#175aff" }}
             >
               ← Previous Post
             </Link>
           )}
-          {postId < blogDetails.length && (
+          {nextPost && (
             <Link
-              to={`/blog/${postId + 1}`}
+              to={postPath(nextPost)}
               className="font-medium ml-auto transition-colors hover:text-[#4d7dff]"
               style={{ color: "#175aff" }}
             >
@@ -350,16 +311,19 @@ const handleCommentSubmit = (e: React.FormEvent) => {
                     border: "1px solid rgba(255,255,255,0.08)",
                   }}
                 >
-                  <Link to={`/blog/${related.id}`}>
+                  <Link to={postPath(related)}>
                     <img
                       src={related.image}
                       alt={related.title}
+                      width={600}
+                      height={315}
+                      loading="lazy"
                       className="mb-0 h-40 object-cover w-full"
                     />
                     <div className="p-4">
                       <h4 className="text-lg font-bold text-white">{related.title}</h4>
                       <p className="text-sm mt-1" style={{ color: "#a0a0b0" }}>
-                        {related.date}
+                        {formatPostDate(related.date)}
                       </p>
                     </div>
                   </Link>

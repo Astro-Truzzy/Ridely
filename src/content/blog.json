@@ -1,0 +1,37 @@
+{
+  "posts": [
+    {
+      "id": 1,
+      "slug": "ridely-techstars-hackathon",
+      "title": "Ridely Shines at Techstars Hackathon",
+      "excerpt": "Ridely placed 2nd at the Techstars Hackathon with a working last-mile delivery prototype featuring real-time rider tracking and instant package booking.",
+      "content": "The Techstars Hackathon was a whirlwind of innovation, pressure, and breakthroughs — and Ridely made its mark in style. Competing alongside dozens of forward-thinking startups, our team delivered a polished prototype that caught the attention of judges and attendees alike.\n\nFrom real-time rider tracking to seamless delivery booking, we demonstrated how Ridely is reimagining last-mile logistics for individuals and small businesses. The feedback was overwhelmingly positive, with particular praise for our clean UX, practical value, and potential to scale.\n\nParticipating in this hackathon wasn't just about visibility — it was a catalyst. It validated our idea, stress-tested our execution under pressure, and connected us to a broader network of tech leaders and potential partners.\n\nAs we continue building, the momentum from this event pushes us forward. Ridely isn't just a delivery app — it's a movement toward simpler, smarter, and safer logistics.",
+      "author": "Trust Williams",
+      "date": "2025-05-10",
+      "image": "/images/Techstars1.jpg",
+      "tags": ["Hackathon", "Tech", "Ridely", "Startup"]
+    },
+    {
+      "id": 2,
+      "slug": "building-ridely-in-3-hours",
+      "title": "Building Ridely in 3 Hours",
+      "excerpt": "How our team built a working last-mile delivery prototype in under three hours — registration, package booking, distance-based pricing, and a live dashboard.",
+      "content": "What can you really build in 3 hours? Turns out — quite a lot. With a clear vision and a focused team, Ridely's prototype was developed in just a few intense hours at the Techstars Hackathon.\n\nStarting from scratch, we built the core of the Ridely app — user registration, package booking, distance-based cost calculation, and a responsive dashboard. It wasn't perfect, but it was powerful.\n\nEvery decision, from UI to backend logic, was driven by one goal: solve a real problem with as little friction as possible. By the end of the build, we had something that worked. And more importantly — something that felt like Ridely.\n\nThis rapid build reminded us that startup success doesn't always come from having all the answers, but from being willing to start small and iterate fast. The foundation was laid — and it's only up from here.",
+      "author": "Precious Obi",
+      "date": "2025-05-11",
+      "image": "/images/Techstars2.jpg",
+      "tags": ["Development", "Startup", "Prototype", "Ridely"]
+    },
+    {
+      "id": 3,
+      "slug": "teamwork-that-delivered",
+      "title": "Teamwork That Delivered",
+      "excerpt": "The story behind Ridely's hackathon win: how a small team of engineers, designers, and strategists shipped a delivery platform under intense pressure.",
+      "content": "At the core of Ridely's Hackathon success wasn't just code — it was collaboration.\n\nOur diverse team — spanning frontend, backend, product design, and business strategy — worked together with the synergy of a seasoned startup. Despite the time pressure and high stakes, our shared clarity, mutual respect, and focus on solving real problems fueled our performance.\n\nWilliams Trust, Ridely's founder and team lead, set the tone with a compelling first pitch that anchored our direction. Unity Ekeoba, our full-stack developer, built our landing page from the ground up, translating vision into a functional, user-friendly experience. Lily Aikhomu, our business strategist, crafted a pitch deck that communicated both our solution and its potential with precision. And guiding us throughout the day was our mentor, Mr. Osinachi, whose insight into best practices helped us stay focused and aligned.\n\nThis experience wasn't just about delivering a project — it was about building a team. As we continue developing Ridely beyond the hackathon, we carry forward this same spirit of purpose-driven collaboration. Because in the end, it's not just about what we're building — but who we're building it with.",
+      "author": "Ridely Team",
+      "date": "2025-05-12",
+      "image": "/images/Techstars3.jpg",
+      "tags": ["Teamwork", "Culture", "Startup", "Ridely"]
+    }
+  ]
+}

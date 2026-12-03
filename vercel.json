@@ -1,8 +1,37 @@
 {
+  "redirects": [
+    {
+      "source": "/blog/1",
+      "destination": "/blog/ridely-techstars-hackathon",
+      "permanent": true
+    },
+    {
+      "source": "/blog/2",
+      "destination": "/blog/building-ridely-in-3-hours",
+      "permanent": true
+    },
+    {
+      "source": "/blog/3",
+      "destination": "/blog/teamwork-that-delivered",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
@@ -13,12 +42,18 @@
       ]
     },
     {
-      "source": "/(.*\\.(?:jpg|jpeg|png|gif|webp|svg|ico|woff2?))",
+      "source": "/(.*\\.(?:jpg|jpeg|png|gif|webp|avif|svg|ico|woff2?))",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=2592000, stale-while-revalidate=86400"
         }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" }
       ]
     }
   ]

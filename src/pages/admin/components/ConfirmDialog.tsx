@@ -83,7 +83,7 @@ export default function ConfirmDialog({
                 <span className="text-xs text-red-200/90">{purgeOption.label}</span>
               </label>
             )}
-            {purgeOption?.purgeConfirmText && purgeOption.checked && (
+            {purgeOption?.purgeConfirmText && (
               <input
                 type="text"
                 value={purgeOption.purgeConfirmText.value}

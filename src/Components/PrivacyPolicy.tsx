@@ -1,9 +1,8 @@
 import React, { useEffect } from "react";
-import { Helmet } from "react-helmet";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import PrivacyPolicyPDF from "./PrivacyPolicyPDF";
 import toast, { Toaster } from "react-hot-toast";
-import { SITE_URL } from "../Lib/site";
+import { Seo, breadcrumbSchema } from "../Lib/seo";
 
 const PrivacyPolicy: React.FC = () => {
 
@@ -17,14 +16,15 @@ const PrivacyPolicy: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-gray-800 px-6 py-12 animate-fade-in">
-      <Helmet>
-        <title>Privacy Policy | Ridely</title>
-        <meta
-          name="description"
-          content="Read Ridely's privacy policy to learn how we collect, use, and protect your personal information."
-        />
-        <link rel="canonical" href={`${SITE_URL}/privacy-policy`} />
-      </Helmet>
+      <Seo
+        title="Privacy Policy | Ridely Package Delivery"
+        description="How Ridely collects, uses, and protects your personal data — including location data used for live delivery tracking."
+        path="/privacy-policy"
+        jsonLd={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Privacy Policy", path: "/privacy-policy" },
+        ])}
+      />
       <Toaster position="top-right" />
 
       <div className="max-w-4xl mx-auto">

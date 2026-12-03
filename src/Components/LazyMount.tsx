@@ -7,6 +7,22 @@ type LazyMountProps = {
   className?: string;
 };
 
+/**
+ * Crawlers and prerenderers (Puppeteer, Googlebot, social unfurlers) never
+ * scroll the page, so IntersectionObserver-gated content is invisible to them.
+ * In that case render children immediately.
+ */
+function shouldBypassLazyMount(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const ua = navigator.userAgent || "";
+  return (
+    navigator.webdriver === true ||
+    /bot|crawler|spider|crawling|prerender|headless|facebookexternalhit|slack|twitterbot|linkedinbot|whatsapp/i.test(
+      ua
+    )
+  );
+}
+
 export default function LazyMount({
   children,
   rootMargin = "200px",
@@ -14,9 +30,11 @@ export default function LazyMount({
   className,
 }: LazyMountProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(shouldBypassLazyMount);
 
   useEffect(() => {
+    if (visible) return;
+
     const node = ref.current;
     if (!node) return;
 
@@ -37,7 +55,7 @@ export default function LazyMount({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [rootMargin]);
+  }, [rootMargin, visible]);
 
   return (
     <div
