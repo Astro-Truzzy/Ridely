@@ -37,9 +37,15 @@ const routes: Record<string, Handler> = {
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const slug = Array.isArray(req.query.route)
+  // Parse the slug from the raw URL — the deployed runtime doesn't reliably
+  // populate req.query.route for catch-all functions.
+  const querySlug = Array.isArray(req.query.route)
     ? req.query.route[0]
     : req.query.route;
+  const pathSlug = req.url
+    ? decodeURIComponent(req.url.split("?")[0]).split("/").filter(Boolean).pop()
+    : undefined;
+  const slug = querySlug || pathSlug;
   const fn = slug ? routes[slug] : undefined;
   if (!fn) {
     return res.status(404).json({ error: `Unknown admin endpoint: ${slug ?? ""}` });
