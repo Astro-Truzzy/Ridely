@@ -3,6 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export interface AvailableResult<T> {
   available: true;
   data: T;
+  // Present on both arms of MetricResult so callers can read `error` without
+  // narrowing on the `available` discriminant. Vercel's function builder
+  // type-checks with strictNullChecks off, where that narrowing fails.
+  error?: string;
 }
 
 export interface UnavailableResult {

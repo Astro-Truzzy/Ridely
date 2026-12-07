@@ -58,7 +58,7 @@ async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
     const missingRoute = response.status === 404 && !serverMessage;
     throw new Error(
       missingRoute
-        ? `${path} isn't deployed yet (HTTP 404, no API response). Redeploy the latest code — this endpoint ships with the screen that calls it.`
+        ? `${path} returned 404 (no API response) — the build answering /api is older than this screen. Either deploy the latest code, or run the API locally and point the proxy at it.`
         : (serverMessage ?? `Request failed (HTTP ${response.status})`),
     );
   }
