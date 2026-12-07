@@ -14,8 +14,8 @@ export const ORG = {
   email: "Ridely.inc@gmail.com",
   telephone: "+2349165032925",
   streetAddress: "19, Ewanbor Street",
-  city: "Benin City",
-  region: "Edo State",
+  city: "Port Harcourt",
+  region: "Rivers State",
   country: "NG",
 };
 
@@ -47,10 +47,17 @@ export function organizationSchema() {
       addressCountry: ORG.country,
     },
     areaServed: [
-      { "@type": "City", name: "Benin City" },
+      { "@type": "City", name: "Port Harcourt" },
       { "@type": "City", name: "Lagos" },
       { "@type": "City", name: "Abuja" },
       { "@type": "City", name: "Port Harcourt" },
+    ],
+    sameAs: [
+      "https://www.facebook.com/ridely",
+      "https://twitter.com/ridely",
+      "https://www.instagram.com/ridely",
+      "https://www.linkedin.com/company/ridely",
+      "https://github.com/Ridely-LTD",
     ],
     contactPoint: {
       "@type": "ContactPoint",
@@ -86,7 +93,7 @@ export function serviceSchema() {
     serviceType: "Last-mile package delivery",
     provider: { "@id": `${SITE_URL}/#organization` },
     areaServed: [
-      { "@type": "City", name: "Benin City" },
+      { "@type": "City", name: "Port Harcourt" },
       { "@type": "City", name: "Lagos" },
       { "@type": "City", name: "Abuja" },
       { "@type": "City", name: "Port Harcourt" },
@@ -148,6 +155,90 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
       name: item.name,
       item: `${SITE_URL}${item.path}`,
     })),
+  };
+}
+
+/** A generic WebPage node. Ties a marketing page to the site and the org. */
+export function webPageSchema({
+  path,
+  title,
+  description,
+}: {
+  path: string;
+  title: string;
+  description: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}${path}#webpage`,
+    url: `${SITE_URL}${path}`,
+    name: title,
+    description,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#organization` },
+    inLanguage: "en-NG",
+  };
+}
+
+/**
+ * A Service offered at one URL. `areaServed` defaults to Port Harcourt because
+ * that is the only city Ridely is launching in; intercity pages override it
+ * with the routes they are opening.
+ */
+export function servicePageSchema({
+  path,
+  name,
+  description,
+  serviceType = "Last-mile package delivery",
+  areas = ["Port Harcourt"],
+}: {
+  path: string;
+  name: string;
+  description: string;
+  serviceType?: string;
+  areas?: string[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${SITE_URL}${path}#service`,
+    name,
+    serviceType,
+    description,
+    url: `${SITE_URL}${path}`,
+    provider: { "@id": `${SITE_URL}/#organization` },
+    areaServed: areas.map((city) => ({ "@type": "City", name: city })),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "NGN",
+      availability: "https://schema.org/PreOrder",
+      description:
+        "Distance-based pricing, quoted in full before the booking is confirmed.",
+    },
+  };
+}
+
+/** The physical office, for the contact page and local search. */
+export function localBusinessSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": `${SITE_URL}/#localbusiness`,
+    name: ORG.name,
+    image: DEFAULT_OG_IMAGE,
+    url: SITE_URL,
+    telephone: ORG.telephone,
+    email: ORG.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: ORG.streetAddress,
+      addressLocality: ORG.city,
+      addressRegion: ORG.region,
+      addressCountry: ORG.country,
+    },
+    areaServed: { "@type": "City", name: "Port Harcourt" },
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
   };
 }
 

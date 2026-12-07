@@ -27,14 +27,10 @@ export default function Section({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          {icon && <span className="text-[#4d7dff]">{icon}</span>}
+          {icon && <span style={{ color: "var(--accent-hover)" }}>{icon}</span>}
           <div>
-            <h2 className="text-lg font-semibold text-white leading-tight">
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="text-xs text-[#a0a0b0] mt-0.5">{subtitle}</p>
-            )}
+            <h2 className="adm-card-title">{title}</h2>
+            {subtitle && <p className="adm-meta mt-0.5">{subtitle}</p>}
           </div>
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}

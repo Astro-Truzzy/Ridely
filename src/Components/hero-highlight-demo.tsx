@@ -1,15 +1,14 @@
-"use client";
 import { motion } from "motion/react";
-import { FaCheckCircle } from "react-icons/fa";
-
+import { Check } from "lucide-react";
 import LocMock from "../assets/Images/LocMock.png";
 import DetMock from "../assets/Images/DetMock.png";
 import TracMoc from "../assets/Images/TracMoc.png";
+import { Band, Eyebrow } from "./UI/rd";
 
 const images = [LocMock, DetMock, TracMoc];
 
 const features = [
-  "Live GPS tracking — watch your rider move in real-time",
+  "Live GPS tracking — watch your rider move in real time",
   "Instant delivery confirmations sent straight to your phone",
   "Manage multiple shipments from one clean dashboard",
   "24/7 support with lightning-fast response times",
@@ -17,155 +16,107 @@ const features = [
 
 export default function HeroHighlightDemo() {
   return (
-    <section
-      style={{
-        background: "linear-gradient(180deg, #0a0a0f 0%, #111118 50%, #0a0a0f 100%)",
-      }}
-      className="w-full py-20 px-6 md:px-12 lg:px-20 overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
-        {/* Left Side */}
-        <div className="md:w-1/2 space-y-8">
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white leading-tight">
-              Built for Simplicity.{" "}
-              <span style={{ color: "#175aff" }}>Designed for Speed.</span>
-            </h2>
-          </motion.div>
+    <Band tone="paper" texture="wash" className="overflow-hidden py-16 md:py-24">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-14 px-4 md:px-8 lg:flex-row lg:gap-20">
+        {/* Copy */}
+        <div className="w-full lg:w-[46%]">
+          <Eyebrow index="02">The app</Eyebrow>
 
-          <motion.p
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="text-lg"
-            style={{ color: "#a0a0b0" }}
-          >
+          <h2 className="rd-h2 mt-4 text-3xl text-ink sm:text-4xl lg:text-[2.6rem]">
+            Built for simplicity.
+            <br />
+            <span className="text-muted">Designed for speed.</span>
+          </h2>
+
+          <p className="rd-body mt-5 max-w-lg text-base text-muted md:text-[1.05rem]">
             The Ridely app puts the entire delivery experience in your pocket.
-            From booking a pickup to signing off on delivery — it's intuitive,
-            fast, and built for Nigerian streets.
-          </motion.p>
+            From booking a pickup to signing off on delivery — it&apos;s
+            intuitive, fast, and built for Nigerian streets.
+          </p>
 
-          {/* Feature bullets */}
-          <motion.ul
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="space-y-3"
-          >
-            {features.map((feat, i) => (
+          <ul className="mt-8 divide-y divide-line border-y border-line">
+            {features.map((feature, i) => (
               <motion.li
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, delay: 0.35 + i * 0.1 }}
-                viewport={{ once: true }}
-                className="flex items-start gap-3"
+                key={feature}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: i * 0.07 }}
+                viewport={{ once: true, margin: "-80px" }}
+                className="flex items-start gap-3 py-3.5"
               >
-                <FaCheckCircle
-                  className="mt-1 flex-shrink-0 text-lg"
-                  style={{ color: "#175aff" }}
-                />
-                <span style={{ color: "#a0a0b0" }}>{feat}</span>
+                <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-blue-tint text-blue">
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                </span>
+                <span className="rd-body text-sm text-ink-2">{feature}</span>
               </motion.li>
             ))}
-          </motion.ul>
+          </ul>
 
-          <motion.a
-            href="#Waitlist"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.7 }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-block font-bold px-8 py-3 rounded-full text-white text-base"
-            style={{
-              background: "linear-gradient(135deg, #175aff, #4d7dff)",
-              boxShadow: "0 0 24px rgba(23,90,255,0.4)",
-            }}
-          >
-            Get Early Access →
-          </motion.a>
+          <a href="#Waitlist" className="rd-btn rd-btn--primary mt-8">
+            Get early access
+          </a>
         </div>
 
-        {/* Right Side — Phone Mockups with blue glow */}
-        <div className="md:w-1/2 relative flex justify-center items-center h-[400px] md:h-[520px]">
-          {/* Glow behind phones */}
+        {/* Phone stack */}
+        <div className="relative flex h-[380px] w-full max-w-md items-center justify-center md:h-[520px] lg:w-[54%]">
           <div
-            className="absolute inset-0 rounded-full pointer-events-none"
-            style={{
-              background: "radial-gradient(ellipse at center, rgba(23,90,255,0.18) 0%, transparent 70%)",
-            }}
+            aria-hidden="true"
+            className="absolute inset-x-6 bottom-6 h-40 rounded-[999px] blur-2xl"
+            style={{ background: "rgba(11,14,19,0.10)" }}
           />
 
-          {/* Back Image */}
           <motion.div
-            initial={{ opacity: 0, y: 100, rotate: 0 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 40 }}
-            transition={{ delay: 0.5, duration: 0.8, type: "spring" }}
-            viewport={{ once: false }}
-            className="absolute z-0 bg-transparent"
-            style={{
-              width: "240px",
-              transform: "translateX(85px) translateY(-35px) rotate(40deg)",
-            }}
+            initial={{ opacity: 0, y: 70 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.7, type: "spring", bounce: 0.2 }}
+            viewport={{ once: true }}
+            className="absolute z-0"
+            style={{ width: "210px", transform: "translateX(78px) translateY(-30px) rotate(11deg)" }}
           >
             <img
               src={images[2]}
               alt="Tracking screen"
-              className="w-full h-auto border-0 outline-none"
+              loading="lazy"
+              className="h-auto w-full drop-shadow-[0_18px_38px_rgba(11,14,19,0.16)]"
               draggable={false}
             />
           </motion.div>
 
-          {/* Middle Image */}
           <motion.div
-            initial={{ opacity: 0, y: 100, rotate: -10 }}
-            whileInView={{ opacity: 1, y: 0, rotate: -40 }}
-            transition={{ delay: 0.4, duration: 0.8, type: "spring" }}
-            viewport={{ once: false }}
-            className="absolute z-10 bg-transparent"
-            style={{
-              width: "240px",
-              transform: "translateX(-85px) translateY(-30px) rotate(-40deg)",
-            }}
+            initial={{ opacity: 0, y: 70 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.7, type: "spring", bounce: 0.2 }}
+            viewport={{ once: true }}
+            className="absolute z-10"
+            style={{ width: "210px", transform: "translateX(-78px) translateY(-24px) rotate(-11deg)" }}
           >
             <img
               src={images[1]}
               alt="Delivery details"
-              className="w-full h-auto border-0 outline-none"
+              loading="lazy"
+              className="h-auto w-full drop-shadow-[0_18px_38px_rgba(11,14,19,0.16)]"
               draggable={false}
             />
           </motion.div>
 
-          {/* Front Image */}
           <motion.div
-            initial={{ opacity: 0, y: 100 }}
+            initial={{ opacity: 0, y: 70 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8, type: "spring" }}
-            viewport={{ once: false }}
-            className="relative z-20 bg-transparent"
-            style={{
-              width: "260px",
-              transform: "translateY(28px)",
-            }}
+            transition={{ delay: 0.15, duration: 0.7, type: "spring", bounce: 0.2 }}
+            viewport={{ once: true }}
+            className="relative z-20"
+            style={{ width: "232px", transform: "translateY(22px)" }}
           >
             <img
               src={images[0]}
               alt="Location screen"
-              className="w-full h-auto border-0 outline-none"
+              loading="lazy"
+              className="h-auto w-full drop-shadow-[0_28px_50px_rgba(11,14,19,0.22)]"
               draggable={false}
             />
           </motion.div>
         </div>
       </div>
-    </section>
+    </Band>
   );
 }

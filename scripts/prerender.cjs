@@ -43,10 +43,11 @@ const MIME = {
 
 function readRoutes() {
   const blogFile = path.join(ROOT, "src", "content", "blog.json");
+  const pagesFile = path.join(ROOT, "src", "content", "site-pages.json");
   const { posts } = JSON.parse(fs.readFileSync(blogFile, "utf8"));
+  const { pages } = JSON.parse(fs.readFileSync(pagesFile, "utf8"));
   return [
-    "/",
-    "/privacy-policy",
+    ...pages.map((page) => page.path),
     ...posts.map((post) => `/blog/${post.slug}`),
   ];
 }
@@ -144,11 +145,12 @@ async function main() {
   });
 
   let written = 0;
+  const captured = [];
 
   for (const route of routes) {
     try {
       await page.goto(`${ORIGIN}${route}`, {
-        waitUntil: "networkidle0",
+        waitUntil: "networkidle2",
         timeout: 45000,
       });
 
@@ -181,18 +183,61 @@ async function main() {
       // Let React commit effect-driven updates (helmet tags, animations).
       await new Promise((resolve) => setTimeout(resolve, 800));
 
+      // The captured DOM contains both the static tags from index.html and the
+      // ones react-helmet added at runtime. Keep helmet's (they are route-aware)
+      // and drop the static duplicates, otherwise every page ships two
+      // canonicals and two descriptions.
+      await page.evaluate(() => {
+        const duplicated = [
+          'link[rel="canonical"]:not([data-react-helmet])',
+          'meta[name="description"]:not([data-react-helmet])',
+          'meta[name="robots"]:not([data-react-helmet])',
+          'meta[property^="og:"]:not([data-react-helmet])',
+          'meta[name^="twitter:"]:not([data-react-helmet])',
+        ];
+        for (const selector of duplicated) {
+          document
+            .querySelectorAll(selector)
+            .forEach((element) => element.remove());
+        }
+
+        // Only drop the static JSON-LD block when helmet emitted its own.
+        const helmetLd = document.querySelectorAll(
+          'script[type="application/ld+json"][data-react-helmet]'
+        );
+        if (helmetLd.length > 0) {
+          document
+            .querySelectorAll(
+              'script[type="application/ld+json"]:not([data-react-helmet])'
+            )
+            .forEach((element) => element.remove());
+        }
+
+        // The rendered body already carries the real copy; a <noscript>
+        // fallback here would duplicate the H1 and the article text.
+        document.querySelectorAll("noscript").forEach((el) => el.remove());
+      });
+
       const html = await page.content();
-      const outDir =
-        route === "/"
-          ? DIST
-          : path.join(DIST, route.replace(/^\/+/, "").replace(/\/+$/, ""));
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
-      written += 1;
-      console.log(`[prerender] ${route} -> ${path.relative(ROOT, outDir)}/index.html`);
+      captured.push({ route, html });
+      console.log(`[prerender] captured ${route}`);
     } catch (error) {
       console.warn(`[prerender] ${route} failed: ${error.message}`);
     }
+  }
+
+  // Write only after every route has been captured: the static server falls
+  // back to dist/index.html for unknown paths, so rewriting it mid-run would
+  // feed the prerendered homepage to the next route.
+  for (const { route, html } of captured) {
+    const outDir =
+      route === "/"
+        ? DIST
+        : path.join(DIST, route.replace(/^\/+/, "").replace(/\/+$/, ""));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "index.html"), html, "utf8");
+    written += 1;
+    console.log(`[prerender] wrote ${path.relative(ROOT, outDir)}/index.html`);
   }
 
   await browser.close();

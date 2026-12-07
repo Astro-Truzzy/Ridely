@@ -1,43 +1,47 @@
-import { useState, FormEvent } from "react";
-import {
-  FaFacebook,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedin,
-  FaGithub,
-} from "react-icons/fa";
-import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { ArrowRight, Facebook, Instagram, Github, Linkedin, Twitter } from "lucide-react";
 import ridelyLogo from "../assets/brand";
+import { useWaitlistModal } from "../context/WaitlistModalContext";
 
 const companyLinks = [
-  { label: "Home", href: "#Home" },
-  { label: "About Us", href: "#Timeline" },
-  { label: "Services", href: "#Services" },
-  { label: "Blogs", href: "#Blogs" },
+  { label: "Home", to: "/" },
+  { label: "About us", to: "/about" },
+  { label: "Delivery in Port Harcourt", to: "/delivery-benin-city" },
+  { label: "Pricing", to: "/pricing" },
+  { label: "Ridely for Business", to: "/business-delivery" },
+  { label: "Blog", to: "/blog" },
 ];
 
-type FooterLink =
-  | { label: string; href: string; to?: never }
-  | { label: string; to: string; href?: never };
+const supportLinks = [
+  { label: "Contact", to: "/contact" },
+  { label: "Help centre", to: "/faq" },
+  { label: "How it works", to: "/how-it-works" },
+  { label: "Ride with Ridely", to: "/ride-with-ridely" },
+  { label: "Get the app", to: "/app" },
+];
 
-const supportLinks: FooterLink[] = [
-  { label: "Contact", href: "#Contact" },
-  { label: "FAQs", href: "#FAQs" },
-  { label: "Waitlist", href: "#Waitlist" },
+const legalLinks = [
   { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Terms of Service", to: "/terms" },
+  { label: "Cookie Policy", to: "/privacy-policy#cookies" },
 ];
 
 const socialLinks = [
-  { href: "https://www.facebook.com/ridely", icon: FaFacebook },
-  { href: "https://twitter.com/ridely", icon: FaTwitter },
-  { href: "https://www.instagram.com/ridely", icon: FaInstagram },
-  { href: "https://www.linkedin.com/company/ridely", icon: FaLinkedin },
-  { href: "https://github.com/Ridely-LTD", icon: FaGithub },
+  { href: "https://www.facebook.com/ridely", icon: Facebook, label: "Facebook" },
+  { href: "https://twitter.com/ridely", icon: Twitter, label: "Twitter" },
+  { href: "https://www.instagram.com/ridely", icon: Instagram, label: "Instagram" },
+  { href: "https://www.linkedin.com/company/ridely", icon: Linkedin, label: "LinkedIn" },
+  { href: "https://github.com/Ridely-LTD", icon: Github, label: "GitHub" },
 ];
+
+const colHead = "rd-eyebrow block";
+const colLink =
+  "text-sm text-on-ink-muted transition-colors hover:text-on-ink";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const { open } = useWaitlistModal();
 
   const handleNewsletter = (e: FormEvent) => {
     e.preventDefault();
@@ -51,160 +55,142 @@ export default function Footer() {
   };
 
   return (
-    <footer
-      style={{ background: "#050508" }}
-      className="text-white pt-16 pb-8 px-6"
-    >
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+    <footer className="rd-band rd-band--ink rd-seam pt-16 pb-8 md:pt-20">
+      <div aria-hidden="true" className="rd-tex rd-tex--ink-dots" />
+
+      <div className="relative z-1 mx-auto max-w-6xl px-4 md:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           {/* Brand */}
           <div>
             <img
               src={ridelyLogo}
               alt="Ridely"
-              className="h-16 md:h-20 w-auto mb-5"
+              className="h-14 w-auto brightness-0 invert md:h-16"
             />
-            <p className="text-sm mb-4" style={{ color: "#a0a0b0" }}>
-              Fast, reliable, and trackable package delivery — built for
-              Nigerian streets.
+            <p className="rd-body mt-5 max-w-xs text-sm leading-relaxed text-on-ink-muted">
+              Fast, reliable, trackable package delivery — built for Nigerian
+              streets.
             </p>
-            <p className="text-sm" style={{ color: "#a0a0b0" }}>
-              19, Ewanbor str, Benin-city, Nigeria.
-            </p>
-            <p className="text-sm mt-1" style={{ color: "#a0a0b0" }}>
-              Ridely.inc@gmail.com
-            </p>
-            <p className="text-sm" style={{ color: "#a0a0b0" }}>
-              +234 916 503 2925
-            </p>
+            <address className="mt-6 text-sm not-italic text-on-ink-muted">
+              <p>19 Ewanbor Street, Port Harcourt, Nigeria.</p>
+              <p className="mt-1">
+                <a href="mailto:Ridely.inc@gmail.com" className={colLink}>
+                  Ridely.inc@gmail.com
+                </a>
+              </p>
+              <p>
+                <a href="tel:+2349165032925" className={colLink}>
+                  +234 916 503 2925
+                </a>
+              </p>
+            </address>
           </div>
 
           {/* Company */}
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-white">
-              Company
-            </h3>
-            <ul className="space-y-2 text-sm">
+          <nav aria-label="Company">
+            <span className={colHead}>Company</span>
+            <ul className="mt-4 space-y-2.5">
               {companyLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="hover:text-[#175aff] transition-colors"
-                    style={{ color: "#a0a0b0" }}
-                  >
+                  <Link to={link.to} className={colLink}>
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Support */}
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-white">
-              Support
-            </h3>
-            <ul className="space-y-2 text-sm">
+          <nav aria-label="Support">
+            <span className={colHead}>Support</span>
+            <ul className="mt-4 space-y-2.5">
               {supportLinks.map((link) => (
                 <li key={link.label}>
-                  {link.to ? (
-                    <Link
-                      to={link.to}
-                      className="hover:text-[#175aff] transition-colors"
-                      style={{ color: "#a0a0b0" }}
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a
-                      href={link.href}
-                      className="hover:text-[#175aff] transition-colors"
-                      style={{ color: "#a0a0b0" }}
-                    >
-                      {link.label}
-                    </a>
-                  )}
+                  <Link to={link.to} className={colLink}>
+                    {link.label}
+                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           {/* Newsletter */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-white">
-              Stay Updated
-            </h3>
-            <p className="text-sm mb-4" style={{ color: "#a0a0b0" }}>
-              Get launch updates and delivery tips in your inbox.
+            <span className={colHead}>Stay updated</span>
+            <p className="rd-body mt-4 text-sm text-on-ink-muted">
+              Launch updates and delivery notes, when there's something to say.
             </p>
-            <form onSubmit={handleNewsletter} className="flex gap-2">
+            <form onSubmit={handleNewsletter} className="mt-4 flex gap-2">
+              <label htmlFor="footer-email" className="sr-only">
+                Email address
+              </label>
               <input
+                id="footer-email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="flex-1 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#175aff]"
-                style={{
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  color: "#fff",
-                }}
+                placeholder="you@email.com"
+                className="min-w-0 flex-1 rounded-[10px] border border-white/12 bg-white/[0.06] px-3 py-2 text-sm text-on-ink outline-none transition-colors placeholder:text-on-ink-muted focus:border-blue-line focus:ring-2 focus:ring-blue/25"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg text-sm font-bold text-white flex-shrink-0"
-                style={{ background: "#175aff" }}
+                aria-label="Subscribe"
+                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-blue text-white transition-colors hover:bg-blue-press"
               >
-                Join
+                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </button>
             </form>
+
+            <button
+              type="button"
+              onClick={() => open("customer")}
+              className="rd-link mt-5 text-sm text-on-ink"
+            >
+              Join the waitlist →
+            </button>
           </div>
         </div>
 
         {/* Bottom bar */}
         <div
-          className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+          className="mt-14 flex flex-col items-center justify-between gap-6 pt-7 md:flex-row"
+          style={{ borderTop: "1px solid rgba(255,255,255,0.10)" }}
         >
-          <div className="flex items-center gap-6">
-            {socialLinks.map(({ href, icon: Icon }) => (
-              <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <motion.div whileHover={{ scale: 1.15, y: -2 }}>
-                  <Icon
-                    className="w-5 h-5 hover:text-[#175aff] transition-colors"
-                    style={{ color: "#a0a0b0" }}
-                  />
-                </motion.div>
-              </a>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <span className="text-sm" style={{ color: "#a0a0b0" }}>
-              Made with ♥ in Nigeria
-            </span>
-            <div
-              className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider"
-              style={{
-                background: "rgba(23,90,255,0.15)",
-                color: "#175aff",
-                border: "1px solid rgba(23,90,255,0.3)",
-              }}
-            >
-              Techstars Alumni
-            </div>
-          </div>
-
-          <p className="text-sm" style={{ color: "#a0a0b0" }}>
-            © 2025 Ridely. All rights reserved.
+          <p className="text-sm text-on-ink-muted">
+            © 2026 Ridely. All rights reserved.
           </p>
+
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {legalLinks.map((link) => (
+              <li key={link.label}>
+                <Link to={link.to} className={colLink}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <ul className="flex items-center gap-2">
+            {socialLinks.map(({ href, icon: Icon, label }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-white/12 text-on-ink-muted transition-colors hover:border-white/25 hover:text-on-ink"
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.7} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <p className="rd-eyebrow mt-8 justify-center text-on-ink-muted">
+          Made in Nigeria · Techstars alumni
+        </p>
       </div>
     </footer>
   );

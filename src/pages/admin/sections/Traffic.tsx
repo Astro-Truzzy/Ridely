@@ -41,13 +41,13 @@ export default function Traffic({ stats }: { stats: DashboardStats | null }) {
             />
           </div>
         ) : (
-          <p className="text-[#a0a0b0] text-sm">Loading site stats…</p>
+          <p className="adm-dense" style={{ color: "var(--text-muted)" }}>Loading site stats…</p>
         )}
       </Section>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-white font-medium mb-4">Visits — last 7 days</h3>
+        <div className="adm-panel p-5">
+          <h3 className="adm-card-title mb-4">Visits — last 7 days</h3>
           {stats ? (
             <div className="flex items-end gap-2 h-40">
               {stats.visits.perDay.map((day) => (
@@ -56,25 +56,27 @@ export default function Traffic({ stats }: { stats: DashboardStats | null }) {
                   className="flex-1 flex flex-col items-center gap-1"
                 >
                   <div
-                    className="w-full rounded-t bg-[#175aff]/80 min-h-[4px]"
+                    className="w-full rounded-t min-h-[4px]"
                     style={{
+                      background: "var(--accent)",
+                      opacity: 0.8,
                       height: `${Math.max((day.visits / maxVisits) * 100, 4)}%`,
                     }}
                     title={`${day.visits} visits, ${day.unique} unique`}
                   />
-                  <span className="text-[10px] text-[#a0a0b0] text-center leading-tight">
+                  <span className="adm-chart-axis text-center leading-tight">
                     {formatDay(day.date)}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-[#a0a0b0] text-sm">Loading chart…</p>
+            <p className="adm-dense" style={{ color: "var(--text-muted)" }}>Loading chart…</p>
           )}
         </div>
 
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-white font-medium mb-4">Waitlist overview</h3>
+        <div className="adm-panel p-5">
+          <h3 className="adm-card-title mb-4">Waitlist overview</h3>
           {stats ? (
             <div className="grid grid-cols-2 gap-4">
               <StatCard label="Total signups" value={stats.waitlist.total} />
@@ -87,7 +89,7 @@ export default function Traffic({ stats }: { stats: DashboardStats | null }) {
               <StatCard label="Riders" value={stats.waitlist.riders} />
             </div>
           ) : (
-            <p className="text-[#a0a0b0] text-sm">Loading waitlist stats…</p>
+            <p className="adm-dense" style={{ color: "var(--text-muted)" }}>Loading waitlist stats…</p>
           )}
         </div>
       </div>

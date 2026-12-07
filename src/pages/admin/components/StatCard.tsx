@@ -59,16 +59,16 @@ export default function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       whileHover={reducedMotion ? {} : { y: -2, transition: { duration: 0.15 } }}
-      className="glass-card rounded-xl p-5 relative overflow-hidden"
+      className="adm-panel p-5 relative overflow-hidden"
     >
       {icon && (
-        <div className="absolute top-4 right-4 text-[#4d7dff]/20 text-2xl">
+        <div className="absolute top-4 right-4 text-2xl" style={{ color: "var(--accent-hover)", opacity: 0.25 }}>
           {icon}
         </div>
       )}
-      <p className="text-[#a0a0b0] text-sm">{label}</p>
-      <p className="text-3xl font-bold text-white mt-1">{displayValue}</p>
-      {sub && <p className="text-xs text-[#a0a0b0] mt-1">{sub}</p>}
+      <p className="adm-dense" style={{ color: "var(--text-muted)" }}>{label}</p>
+      <p className="adm-hero-number mt-1" style={{ fontSize: 30, lineHeight: "36px" }}>{displayValue}</p>
+      {sub && <p className="adm-meta mt-1">{sub}</p>}
     </motion.div>
   );
 }

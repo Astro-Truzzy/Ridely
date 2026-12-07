@@ -31,11 +31,11 @@ export default function Deliveries({ metrics }: { metrics: AppMetrics | null }) 
         )}
       </Section>
 
-      <div className="glass-card rounded-xl p-5">
+      <div className="adm-panel p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-medium">Status funnel</h3>
+          <h3 className="adm-card-title">Status funnel</h3>
           {funnel?.available && (
-            <span className="text-xs text-[#a0a0b0]">
+            <span className="adm-meta">
               {funnel.data.total.toLocaleString()} total ·{" "}
               {funnel.data.completionRate}% completion
             </span>
@@ -55,10 +55,10 @@ export default function Deliveries({ metrics }: { metrics: AppMetrics | null }) 
         icon={<MapPin className="w-5 h-5" />}
       >
         <div className="grid lg:grid-cols-2 gap-6">
-          <div className="glass-card rounded-xl p-5">
+          <div className="adm-panel p-5">
             <div className="flex items-center gap-2 mb-4">
-              <MapPin className="w-4 h-4 text-[#4d7dff]" />
-              <h3 className="text-white font-medium">Delivery pickup hotzones</h3>
+              <MapPin className="w-4 h-4" style={{ color: "var(--accent-hover)" }} />
+              <h3 className="adm-card-title">Delivery pickup hotzones</h3>
             </div>
             {deliveryZones?.available ? (
               <Hotzones zones={deliveryZones.data} />
@@ -67,10 +67,10 @@ export default function Deliveries({ metrics }: { metrics: AppMetrics | null }) 
             )}
           </div>
 
-          <div className="glass-card rounded-xl p-5">
+          <div className="adm-panel p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Bike className="w-4 h-4 text-[#34d399]" />
-              <h3 className="text-white font-medium">Rider request hotzones</h3>
+              <Bike className="w-4 h-4" style={{ color: "var(--success)" }} />
+              <h3 className="adm-card-title">Rider request hotzones</h3>
             </div>
             {riderZones?.available ? (
               <Hotzones zones={riderZones.data} accent="52, 211, 153" />

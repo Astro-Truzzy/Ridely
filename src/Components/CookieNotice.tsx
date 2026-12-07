@@ -18,11 +18,14 @@ const CookieNotice: React.FC = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-8 sm:right-8 bg-white border border-gray-200 shadow-lg p-4 rounded-xl z-50 animate-fade-in">
-      <p className="text-sm text-gray-700">
+    <div
+className="fixed bottom-4 left-4 right-4 z-50 rounded-[14px] bg-card p-4 animate-fade-in"
+style={{ border: "1px solid var(--line)", boxShadow: "var(--shadow-3)" }}
+>
+      <p className="rd-body text-sm text-muted">
         Ridely uses cookies to ensure you get the best experience. By using this
         site, you agree to our use of cookies.{" "}
-        <a href="/privacy-policy" className="text-blue-600 underline">
+        <a href="/privacy-policy" className="rd-link">
           Learn more
         </a>
         .
@@ -30,7 +33,7 @@ const CookieNotice: React.FC = () => {
       <div className="mt-3 flex justify-end">
         <button
           onClick={handleAccept}
-          className="bg-blue-600 text-white px-4 py-1.5 text-sm rounded-md hover:bg-blue-700 transition"
+          className="rd-btn rd-btn--primary rd-btn--sm"
         >
           Got it
         </button>

@@ -393,45 +393,46 @@ export function GlobeDemo() {
   ];
 
   return (
-    <div
-      className="flex flex-row items-center justify-center py-20 h-screen md:h-auto relative w-full"
-      style={{ background: "#0a0a0f" }}
-    >
-      <div className="max-w-7xl mx-auto w-full relative overflow-hidden h-full md:h-[40rem] px-4">
+    <section className="rd-band rd-band--deep px-4 py-20 md:px-8 md:py-24">
+      <div className="mx-auto max-w-6xl">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto max-w-2xl text-center"
         >
-          <h2 className="text-center text-2xl md:text-4xl font-extrabold text-white">
-            Ridely's Global Vision
+          <p className="rd-eyebrow justify-center text-center">Coverage</p>
+          <h2 className="rd-h2 mt-4 text-3xl text-ink sm:text-4xl lg:text-[2.6rem]">
+            One city at a time, then the map.
           </h2>
-          <p
-            className="text-center text-base md:text-lg font-normal max-w-xl mt-4 mx-auto leading-relaxed"
-            style={{ color: "#a0a0b0" }}
-          >
-            Born in{" "}
-            <span style={{ color: "#175aff" }}>Benin City</span>, scaling across{" "}
-            <span style={{ color: "#175aff" }}>Nigeria</span> and beyond. Ridely
-            is building the infrastructure for smarter, faster deliveries — one
-            city at a time, connecting communities worldwide.
+          <p className="rd-body mx-auto mt-4 max-w-xl text-base text-muted md:text-lg">
+            Born in <span className="font-medium text-ink">Port Harcourt</span>,
+            scaling across{" "}
+            <span className="font-medium text-ink">Nigeria</span> and beyond.
+            Ridely is building the infrastructure for smarter, faster deliveries
+            — connecting communities one route at a time.
           </p>
         </motion.div>
 
+        {/* The globe needs a dark ground, so it gets its own panel rather than
+            forcing the whole page dark. */}
         <div
-          className="absolute w-full bottom-0 inset-x-0 h-40 pointer-events-none select-none z-40"
+          className="relative mt-12 overflow-hidden rounded-[24px]"
           style={{
-            background: "linear-gradient(to bottom, transparent, #0a0a0f)",
+            background: "linear-gradient(180deg, #0c1220 0%, #070a12 100%)",
+            border: "1px solid var(--line-strong)",
+            boxShadow: "var(--shadow-3)",
           }}
-        />
-        <div className="absolute w-full -bottom-20 h-72 md:h-full z-10 flex items-center justify-center">
-          <div className="relative w-full h-full">
+        >
+          <div aria-hidden="true" className="rd-tex rd-tex--ink-dots" />
+          <div className="relative h-[24rem] w-full md:h-[34rem]">
             <Suspense fallback={null}>
               <World data={sampleArcs} globeConfig={globeConfig} />
             </Suspense>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

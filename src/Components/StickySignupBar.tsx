@@ -52,24 +52,25 @@ export default function StickySignupBar({ onOpenModal }: StickySignupBarProps) {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className="fixed bottom-0 left-0 right-0 z-999 px-4 py-3"
           style={{
-            background: "linear-gradient(135deg, #175aff 0%, #0f49d1 50%, #175aff 100%)",
-            boxShadow: "0 -4px 24px rgba(23,90,255,0.35)",
+            background: "var(--card)",
+borderTop: "1px solid var(--line)",
+            boxShadow: "var(--shadow-2)",
           }}
         >
           <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
-            <p className="text-white text-sm md:text-base font-semibold flex-1">
+            <p className="flex-1 text-sm font-semibold text-ink md:text-base">
               🚀 Ridely is launching soon — Be the first to know
             </p>
             <button
               onClick={onOpenModal}
-              className="flex-shrink-0 bg-white text-[#175aff] font-bold px-5 py-2 rounded-full text-sm hover:bg-gray-100 transition-colors"
+              className="rd-btn rd-btn--primary rd-btn--sm flex-shrink-0"
             >
               Join Waitlist
             </button>
             <button
               onClick={handleDismiss}
               aria-label="Dismiss"
-              className="flex-shrink-0 text-white/80 hover:text-white p-1"
+              className="flex-shrink-0 p-1 text-muted transition-colors hover:text-ink"
             >
               <HiX className="w-5 h-5" />
             </button>

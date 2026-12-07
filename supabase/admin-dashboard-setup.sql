@@ -4,6 +4,7 @@
 --
 -- Purpose: the web admin dashboard needs read-only aggregates over the app's
 -- operational tables (users, riders, deliveries, wallets, earnings, locations).
+-- LIVE 2026-12-04: users(full_name,email,phone,created_at) users_wallet(user_id,balance numeric) deliveries(total_cost,amount_paid numeric major naira,status enum) ledger_entries(amount_kobo int minor,delivery_id,payout_id,no user FK) no earnings table.
 -- Rather than hard-code column names the web repo can't see, these functions
 -- RESOLVE real column names at runtime from information_schema and use dynamic
 -- SQL. That means:
@@ -122,7 +123,7 @@ declare
   c_r_created   text := public._admin_col('riders',  array['created_at','inserted_at','createdat','created']); -- ADJUST
   c_d_created   text := public._admin_col('deliveries', array['created_at','inserted_at','requested_at','ordered_at']); -- ADJUST
   c_d_status    text := public._admin_col('deliveries', array['status','delivery_status','state','order_status']);      -- ADJUST
-  c_d_fare      text := public._admin_col('deliveries', array['fare','amount','price','total','total_amount','cost','delivery_fee']); -- ADJUST
+  c_d_fare      text := public._admin_col('deliveries', array['total_cost','amount_paid','fare','amount','price','total','total_amount','cost','delivery_fee']); -- LIVE 2026-12-04: total_cost, amount_paid (major naira); no commission col, commission stays 0
   c_d_comm      text := public._admin_col('deliveries', array['commission','platform_fee','service_fee','company_commission']);       -- ADJUST
   c_e_amount    text := public._admin_col('earnings',  array['amount','net_amount','rider_amount','earning','total','net']); -- ADJUST
   c_e_comm      text := public._admin_col('earnings',  array['commission','platform_fee','service_fee']); -- ADJUST
@@ -208,7 +209,7 @@ begin
     -- fall back to deliveries as the money source
     v_src     := 'deliveries';
     c_created := public._admin_col('deliveries', array['created_at','inserted_at','requested_at','ordered_at']); -- ADJUST
-    c_amount  := public._admin_col('deliveries', array['fare','amount','price','total','total_amount','cost']); -- ADJUST
+    c_amount  := public._admin_col('deliveries', array['total_cost','amount_paid','fare','amount','price','total','total_amount','cost']); -- ADJUST
     c_comm    := public._admin_col('deliveries', array['commission','platform_fee','service_fee']); -- ADJUST
   end if;
   if c_created is null or c_amount is null or not public._admin_has_table(v_src) then
@@ -361,7 +362,7 @@ declare
   -- customers
   c_u_name  text := public._admin_col('users', array['full_name','name','display_name']); -- ADJUST
   c_d_cust  text := public._admin_col('deliveries', array['user_id','customer_id','sender_id']); -- ADJUST
-  c_d_fare  text := public._admin_col('deliveries', array['fare','amount','price','total','total_amount','cost']); -- ADJUST
+  c_d_fare  text := public._admin_col('deliveries', array['total_cost','amount_paid','fare','amount','price','total','total_amount','cost']); -- ADJUST
 begin
   -- Top riders by earnings (falls back to delivery count if earnings unusable)
   if c_e_rider is not null and c_e_amt is not null and public._admin_has_table('earnings')
@@ -791,6 +792,11 @@ begin
   -- table, instead of guessing column names. (Guessing user_id/rider_id/…
   -- wrongly blocked deletes when the ledger used a different column name.)
   -- No FK from the ledger to this profile = nothing to protect = no block;
+-- LIVE 2026-12-04: ledger_entries has NO FK to users/riders — it links via
+-- delivery_id/payout_id only. A profile with deliveries is still protected
+-- transitively (cascade into deliveries would orphan ledger rows), and that
+-- surfaces as an FK error aborting the delete; purge mode handles ledger rows
+-- found during the cascade via _admin_delete_append_only.
   -- any other guard (e.g. a trigger on the profile table itself) still
   -- surfaces naturally via the caller's exception handler.
   for fk in

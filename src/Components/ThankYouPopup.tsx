@@ -37,21 +37,22 @@ export default function ThankYouPopup({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ duration: 0.4 }}
-          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 left-4 sm:left-auto bg-[#111118] border border-white/[0.08] backdrop-blur-xl shadow-2xl shadow-black/50 rounded-xl p-4 sm:p-6 flex items-center gap-3 sm:gap-4 z-[60] max-w-sm sm:max-w-md"
+          className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 left-4 sm:left-auto z-[60] flex max-w-sm items-center gap-3 rounded-[16px] border border-line bg-card p-4 sm:max-w-md sm:gap-4 sm:p-6"
+style={{ boxShadow: "var(--shadow-3)" }}
         >
-          <CheckCircle className="text-[#4d7dff] w-6 h-6 shrink-0" />
+          <CheckCircle className="w-6 h-6 shrink-0 text-blue" />
           <div className="min-w-0 flex-1">
-            <h4 className="text-base sm:text-lg font-semibold text-white">
+            <h4 className="rd-h3 text-base text-ink sm:text-lg">
               You&apos;re on the list!
             </h4>
-            <p className="text-sm text-[#a0a0b0]">
+            <p className="rd-body text-sm text-muted">
               Thanks for joining{" "}
-              <span className="text-[#175aff] font-medium">Ridely</span>.
+              <span className="font-medium text-ink">Ridely</span>.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#a0a0b0] hover:text-white hover:bg-white/[0.06] transition-colors shrink-0"
+            className="shrink-0 rounded-[10px] p-1.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
             aria-label="Close notification"
           >
             <X className="w-4 h-4" />
@@ -62,7 +63,7 @@ export default function ThankYouPopup({
             aria-hidden="true"
           >
             <path
-              className="text-white/[0.08]"
+              className="text-line-strong"
               d="M18 2.0845
                  a 15.9155 15.9155 0 0 1 0 31.831
                  a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -75,7 +76,7 @@ export default function ThankYouPopup({
                  a 15.9155 15.9155 0 0 1 0 31.831
                  a 15.9155 15.9155 0 0 1 0 -31.831"
               fill="none"
-              stroke="#175aff"
+              stroke="var(--blue)"
               strokeWidth="2"
               strokeDasharray="100, 100"
               strokeDashoffset={100 - progress}

@@ -12,22 +12,23 @@ interface LeaderRow {
 export default function Leaderboard({
   title,
   rows,
-  accent = "#175aff",
+  accent,
 }: {
   title: string;
   rows: LeaderRow[];
   accent?: string;
 }) {
   const reducedMotion = prefersReducedMotion();
+  const tint = accent ?? "var(--accent)";
 
   return (
-    <div className="glass-card rounded-xl p-5">
+    <div className="adm-panel p-5">
       <div className="flex items-center gap-2 mb-4">
-        <Trophy className="w-4 h-4" style={{ color: accent }} />
-        <h3 className="text-white font-medium">{title}</h3>
+        <Trophy className="w-4 h-4" style={{ color: tint }} />
+        <h3 className="adm-card-title">{title}</h3>
       </div>
       {rows.length === 0 ? (
-        <p className="text-[#a0a0b0] text-sm py-4 text-center">No data yet</p>
+        <p className="adm-dense py-4 text-center" style={{ color: "var(--text-muted)" }}>No data yet</p>
       ) : (
         <div className="space-y-1">
           {rows.map((r, i) => (
@@ -39,17 +40,19 @@ export default function Leaderboard({
               className="flex items-center gap-3 py-1.5"
             >
               <span
-                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                  i < 3 ? "text-black" : "text-[#a0a0b0] bg-white/5"
-                }`}
-                style={i < 3 ? { background: accent } : undefined}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                style={
+                  i < 3
+                    ? { background: tint, color: "#fff" }
+                    : { color: "var(--text-muted)", background: "var(--surface-2)" }
+                }
               >
                 {i + 1}
               </span>
-              <span className="text-sm text-white truncate flex-1">{r.name}</span>
+              <span className="adm-dense truncate flex-1" style={{ color: "var(--text)" }}>{r.name}</span>
               <div className="text-right shrink-0">
-                <p className="text-sm text-white font-semibold">{r.primary}</p>
-                <p className="text-[10px] text-[#a0a0b0]">{r.secondary}</p>
+                <p className="adm-dense font-semibold" style={{ color: "var(--text)" }}>{r.primary}</p>
+                <p className="adm-meta">{r.secondary}</p>
               </div>
             </motion.div>
           ))}

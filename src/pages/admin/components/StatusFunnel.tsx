@@ -20,7 +20,7 @@ export default function StatusFunnel({ stages }: { stages: FunnelStage[] }) {
 
   if (stages.length === 0) {
     return (
-      <div className="text-[#a0a0b0] text-sm py-6 text-center">
+      <div className="adm-dense py-6 text-center" style={{ color: "var(--text-muted)" }}>
         No deliveries yet
       </div>
     );
@@ -33,13 +33,13 @@ export default function StatusFunnel({ stages }: { stages: FunnelStage[] }) {
         const pct = Math.max((s.count / max) * 100, 2);
         return (
           <div key={`${s.status}-${i}`} className="flex items-center gap-3">
-            <span className="w-24 text-xs text-[#a0a0b0] capitalize truncate shrink-0">
+            <span className="w-24 adm-meta capitalize truncate shrink-0">
               {s.status.replace(/_/g, " ")}
             </span>
-            <div className="flex-1 h-6 rounded-md bg-white/[0.03] overflow-hidden">
+            <div className="flex-1 h-6 overflow-hidden" style={{ borderRadius: "var(--radius-input)", background: "var(--surface-2)" }}>
               <motion.div
-                className="h-full rounded-md flex items-center justify-end pr-2"
-                style={{ background: color }}
+                className="h-full flex items-center justify-end pr-2"
+                style={{ background: color, borderRadius: "var(--radius-input)" }}
                 initial={reducedMotion ? { width: `${pct}%` } : { width: 0 }}
                 animate={{ width: `${pct}%` }}
                 transition={{ duration: 0.5, delay: reducedMotion ? 0 : i * 0.05 }}

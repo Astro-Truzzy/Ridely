@@ -6,14 +6,14 @@ import { Database } from "lucide-react";
  */
 export function PanelUnavailable({ label }: { label?: string }) {
   return (
-    <div className="glass-card rounded-xl px-4 py-8 text-center">
-      <Database className="w-6 h-6 mx-auto text-[#a0a0b0]/50 mb-2" />
-      <p className="text-[#a0a0b0] text-sm">
+    <div className="adm-panel px-4 py-8 text-center">
+      <Database className="w-6 h-6 mx-auto mb-2" style={{ color: "var(--text-subtle)", opacity: 0.5 }} />
+      <p className="adm-dense" style={{ color: "var(--text-muted)" }}>
         {label ?? "This panel isn’t connected yet."}
       </p>
-      <p className="text-[#a0a0b0]/60 text-xs mt-1">
+      <p className="adm-meta mt-1">
         Run{" "}
-        <code className="text-[#4d7dff]">
+        <code className="adm-mono" style={{ color: "var(--accent-hover)" }}>
           supabase/admin-dashboard-setup.sql
         </code>{" "}
         in your app’s Supabase project to enable it.
@@ -24,7 +24,7 @@ export function PanelUnavailable({ label }: { label?: string }) {
 
 export function PanelEmpty({ label }: { label: string }) {
   return (
-    <div className="glass-card rounded-xl px-4 py-8 text-center text-[#a0a0b0] text-sm">
+    <div className="adm-panel px-4 py-8 text-center adm-dense" style={{ color: "var(--text-muted)" }}>
       {label}
     </div>
   );

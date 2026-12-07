@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { XMarkIcon as XIcon } from "@heroicons/react/24/outline";
 import ThankYouPopup from "./ThankYouPopup";
@@ -10,12 +10,25 @@ import { submitWaitlistSignup } from "../Lib/waitlist";
 export default function WaitlistModal({
   show,
   onClose,
+  initialRole,
 }: {
   show: boolean;
   onClose: () => void;
+  /** Pre-select the customer or rider path (used by page-level CTAs). */
+  initialRole?: "customer" | "rider";
 }) {
   const [role, setRole] = useState<"customer" | "rider" | null>(null);
   const [showPopup, setShowPopup] = useState(false);
+
+  // Every time the modal is opened, start from the role the caller asked for —
+  // or from role selection if they didn't ask for one.
+  useEffect(() => {
+    if (!show) return;
+    setRole(initialRole ?? null);
+    setShowPopup(false);
+    setErrors({});
+    setSubmitError("");
+  }, [show, initialRole]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -96,253 +109,257 @@ export default function WaitlistModal({
   };
 
   const modalVariants = {
-    hidden: { opacity: 0, y: 100 },
+    hidden: { opacity: 0, y: 40 },
     visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: 100 },
+    exit: { opacity: 0, y: 40 },
   };
 
-  const labelClass = "block text-sm font-medium text-[#a0a0b0] mb-1.5";
+  const labelClass = "rd-eyebrow mb-1.5 block";
   const inputClass =
-    "w-full bg-[#1a1a2e] border border-white/[0.08] text-white placeholder:text-[#a0a0b0] px-3 py-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#175aff] focus:border-transparent transition-shadow text-base";
+    "rd-inset w-full px-3 py-2.5 text-base text-ink placeholder:text-muted-2 focus:border-blue-line focus:outline-none focus:ring-2 focus:ring-blue/15 transition-colors";
+  const roleCardClass =
+    "group w-full rounded-[14px] border border-line bg-card p-4 text-left transition-colors hover:border-blue-line hover:bg-blue-tint/40 sm:p-5";
 
   return (
     <>
       <AnimatePresence>
         {show && (
           <motion.div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
             initial="hidden"
             animate="visible"
             exit="exit"
             variants={modalVariants}
           >
-            <motion.div className="bg-[#111118] border border-white/[0.08] backdrop-blur-xl p-6 sm:p-8 rounded-2xl w-full max-w-md shadow-2xl shadow-black/50 relative max-h-[90vh] overflow-y-auto">
+            <motion.div
+              className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[18px] bg-card p-6 sm:p-8"
+              style={{
+                border: "1px solid var(--line)",
+                boxShadow: "var(--shadow-3)",
+              }}
+            >
               <button
                 onClick={onClose}
-                className="absolute top-3 right-3 p-1.5 rounded-lg text-[#a0a0b0] hover:text-white hover:bg-white/[0.06] transition-colors"
+                className="absolute right-3 top-3 rounded-[10px] p-1.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink"
                 title="Close"
                 aria-label="Close"
               >
                 <XIcon className="h-5 w-5" />
               </button>
 
-            {!role && !showPopup && (
-              <>
-                <h2 className="text-xl sm:text-2xl font-bold text-center text-white mb-2 pr-8">
-                  Join the Ridely Waitlist
-                </h2>
-                <p className="text-[#a0a0b0] text-sm sm:text-base mb-6 text-center">
-                  How would you like to use Ridely?
-                </p>
-
-                <div className="flex flex-col gap-3 sm:gap-4">
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    className="glass-card w-full p-4 sm:p-5 rounded-xl text-left border border-white/[0.08] hover:border-[#175aff]/40 hover:shadow-[0_0_24px_rgba(23,90,255,0.15)] transition-all duration-300 group"
-                    onClick={() => setRole("customer")}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#175aff]/15 text-[#175aff] group-hover:bg-[#175aff]/25 transition-colors">
-                        <FaPerson className="w-5 h-5" />
-                      </span>
-                      <div>
-                        <span className="block text-white font-semibold">
-                          I need deliveries
-                        </span>
-                        <span className="block text-sm text-[#a0a0b0] mt-0.5">
-                          Get fast, reliable delivery in your city
-                        </span>
-                      </div>
-                    </div>
-                  </motion.button>
-
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    type="button"
-                    className="glass-card w-full p-4 sm:p-5 rounded-xl text-left border border-white/[0.08] hover:border-[#175aff]/40 hover:shadow-[0_0_24px_rgba(23,90,255,0.15)] transition-all duration-300 group"
-                    onClick={() => setRole("rider")}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-[#175aff]/15 text-[#175aff] group-hover:bg-[#175aff]/25 transition-colors">
-                        <RiEBike2Fill className="w-5 h-5" />
-                      </span>
-                      <div>
-                        <span className="block text-white font-semibold">
-                          I want to earn as a rider
-                        </span>
-                        <span className="block text-sm text-[#a0a0b0] mt-0.5">
-                          Join our fleet and start earning on your schedule
-                        </span>
-                      </div>
-                    </div>
-                  </motion.button>
-                </div>
-              </>
-            )}
-
-            {role && !showPopup && (
-              <form onSubmit={handleSubmit} className="space-y-4 mt-1 pr-6">
-                <div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-white">
-                    {role === "customer"
-                      ? "Customer details"
-                      : "Rider details"}
-                  </h3>
-                  <p className="text-sm text-[#a0a0b0] mt-1">
-                    {role === "customer"
-                      ? "Tell us a bit about yourself to secure your spot."
-                      : "We'll reach out when rider spots open in your area."}
+              {!role && !showPopup && (
+                <>
+                  <h2 className="rd-display mb-2 pr-8 text-center text-xl text-ink sm:text-2xl">
+                    Join the Ridely waitlist
+                  </h2>
+                  <p className="rd-body mb-6 text-center text-sm text-muted sm:text-base">
+                    How would you like to use Ridely?
                   </p>
-                </div>
 
-                <div>
-                  <label htmlFor="name" className={labelClass}>
-                    Full name
-                  </label>
-                  <input
-                    id="name"
-                    type="text"
-                    placeholder="Enter your full name"
-                    className={inputClass}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                  />
-                  {errors.name && (
-                    <p className="text-red-400 text-xs mt-1">{errors.name}</p>
-                  )}
-                </div>
-
-                {role === "customer" ? (
-                  <div>
-                    <label htmlFor="sex" className={labelClass}>
-                      Sex
-                    </label>
-                    <select
-                      id="sex"
-                      className={`${inputClass} appearance-none cursor-pointer`}
-                      defaultValue=""
-                      onChange={(e) =>
-                        setFormData({ ...formData, sex: e.target.value })
-                      }
+                  <div className="flex flex-col gap-3 sm:gap-4">
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
+                      type="button"
+                      className={roleCardClass}
+                      onClick={() => setRole("customer")}
                     >
-                      <option value="" disabled className="bg-[#1a1a2e] text-[#a0a0b0]">
-                        Select sex
-                      </option>
-                      <option value="male" className="bg-[#1a1a2e] text-white">
-                        Male
-                      </option>
-                      <option value="female" className="bg-[#1a1a2e] text-white">
-                        Female
-                      </option>
-                    </select>
-                    {errors.sex && (
-                      <p className="text-red-400 text-xs mt-1">{errors.sex}</p>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-paper-2 text-ink transition-colors group-hover:border-blue-line group-hover:bg-blue-tint group-hover:text-blue">
+                          <FaPerson className="w-5 h-5" />
+                        </span>
+                        <div>
+                          <span className="rd-h3 block text-ink">
+                            I need deliveries
+                          </span>
+                          <span className="rd-body mt-0.5 block text-sm text-muted">
+                            Get fast, reliable delivery in your city
+                          </span>
+                        </div>
+                      </div>
+                    </motion.button>
+
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
+                      type="button"
+                      className={roleCardClass}
+                      onClick={() => setRole("rider")}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-paper-2 text-ink transition-colors group-hover:border-blue-line group-hover:bg-blue-tint group-hover:text-blue">
+                          <RiEBike2Fill className="w-5 h-5" />
+                        </span>
+                        <div>
+                          <span className="rd-h3 block text-ink">
+                            I want to earn as a rider
+                          </span>
+                          <span className="rd-body mt-0.5 block text-sm text-muted">
+                            Join our fleet and start earning on your schedule
+                          </span>
+                        </div>
+                      </div>
+                    </motion.button>
+                  </div>
+                </>
+              )}
+
+              {role && !showPopup && (
+                <form onSubmit={handleSubmit} className="mt-1 space-y-4 pr-6">
+                  <div>
+                    <h3 className="rd-h3 text-lg text-ink sm:text-xl">
+                      {role === "customer" ? "Customer details" : "Rider details"}
+                    </h3>
+                    <p className="rd-body mt-1 text-sm text-muted">
+                      {role === "customer"
+                        ? "Tell us a bit about yourself to secure your spot."
+                        : "We'll reach out when rider spots open in your area."}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label htmlFor="name" className={labelClass}>
+                      Full name
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      placeholder="Enter your full name"
+                      className={inputClass}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                    />
+                    {errors.name && (
+                      <p className="mt-1 text-xs text-red-600">{errors.name}</p>
                     )}
                   </div>
-                ) : (
-                  <>
+
+                  {role === "customer" ? (
                     <div>
-                      <label htmlFor="age" className={labelClass}>
-                        Age
+                      <label htmlFor="sex" className={labelClass}>
+                        Sex
                       </label>
-                      <input
-                        id="age"
-                        type="number"
-                        placeholder="Your age"
-                        min={18}
-                        className={inputClass}
+                      <select
+                        id="sex"
+                        className={`${inputClass} cursor-pointer appearance-none`}
+                        defaultValue=""
                         onChange={(e) =>
-                          setFormData({ ...formData, age: e.target.value })
+                          setFormData({ ...formData, sex: e.target.value })
                         }
-                      />
-                      {errors.age && (
-                        <p className="text-red-400 text-xs mt-1">{errors.age}</p>
+                      >
+                        <option value="" disabled>
+                          Select sex
+                        </option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                      </select>
+                      {errors.sex && (
+                        <p className="mt-1 text-xs text-red-600">{errors.sex}</p>
                       )}
                     </div>
-                    <div>
-                      <label htmlFor="phone" className={labelClass}>
-                        WhatsApp number
-                      </label>
-                      <input
-                        id="phone"
-                        type="tel"
-                        placeholder="+234 800 000 0000"
-                        className={inputClass}
-                        onChange={(e) =>
-                          setFormData({ ...formData, phone: e.target.value })
-                        }
-                      />
-                      {errors.phone && (
-                        <p className="text-red-400 text-xs mt-1">
-                          {errors.phone}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                <div>
-                  <label htmlFor="email" className={labelClass}>
-                    Email address
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    className={inputClass}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                  />
-                  {errors.email && (
-                    <p className="text-red-400 text-xs mt-1">{errors.email}</p>
+                  ) : (
+                    <>
+                      <div>
+                        <label htmlFor="age" className={labelClass}>
+                          Age
+                        </label>
+                        <input
+                          id="age"
+                          type="number"
+                          placeholder="Your age"
+                          min={18}
+                          className={inputClass}
+                          onChange={(e) =>
+                            setFormData({ ...formData, age: e.target.value })
+                          }
+                        />
+                        {errors.age && (
+                          <p className="mt-1 text-xs text-red-600">{errors.age}</p>
+                        )}
+                      </div>
+                      <div>
+                        <label htmlFor="phone" className={labelClass}>
+                          WhatsApp number
+                        </label>
+                        <input
+                          id="phone"
+                          type="tel"
+                          placeholder="+234 800 000 0000"
+                          className={inputClass}
+                          onChange={(e) =>
+                            setFormData({ ...formData, phone: e.target.value })
+                          }
+                        />
+                        {errors.phone && (
+                          <p className="mt-1 text-xs text-red-600">
+                            {errors.phone}
+                          </p>
+                        )}
+                      </div>
+                    </>
                   )}
-                </div>
 
-                <div>
-                  <label htmlFor="city" className={labelClass}>
-                    City
-                  </label>
-                  <input
-                    id="city"
-                    type="text"
-                    placeholder="Where are you based?"
-                    className={inputClass}
-                    onChange={(e) =>
-                      setFormData({ ...formData, city: e.target.value })
-                    }
-                  />
-                  {errors.city && (
-                    <p className="text-red-400 text-xs mt-1">{errors.city}</p>
+                  <div>
+                    <label htmlFor="email" className={labelClass}>
+                      Email address
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      className={inputClass}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                    />
+                    {errors.email && (
+                      <p className="mt-1 text-xs text-red-600">{errors.email}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="city" className={labelClass}>
+                      City
+                    </label>
+                    <input
+                      id="city"
+                      type="text"
+                      placeholder="Where are you based?"
+                      className={inputClass}
+                      onChange={(e) =>
+                        setFormData({ ...formData, city: e.target.value })
+                      }
+                    />
+                    {errors.city && (
+                      <p className="mt-1 text-xs text-red-600">{errors.city}</p>
+                    )}
+                  </div>
+
+                  {submitError && (
+                    <p className="text-center text-sm text-red-600">
+                      {submitError}
+                    </p>
                   )}
-                </div>
 
-                {submitError && (
-                  <p className="text-red-400 text-sm text-center">{submitError}</p>
-                )}
-
-                <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setRole(null)}
-                    disabled={isSubmitting}
-                    className="text-sm text-[#a0a0b0] hover:text-white transition-colors text-center sm:text-left disabled:opacity-50"
-                  >
-                    ← Go back
-                  </button>
-                  <motion.button
-                    whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="gradient-blue w-full sm:w-auto py-2.5 px-6 rounded-lg font-semibold text-sm sm:text-base disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? "Joining…" : "Join waitlist"}
-                  </motion.button>
-                </div>
-              </form>
-            )}
+                  <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setRole(null)}
+                      disabled={isSubmitting}
+                      className="text-sm text-muted transition-colors hover:text-ink disabled:opacity-50 sm:text-left"
+                    >
+                      ← Go back
+                    </button>
+                    <motion.button
+                      whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="rd-btn rd-btn--primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                      {isSubmitting ? "Joining…" : "Join waitlist"}
+                    </motion.button>
+                  </div>
+                </form>
+              )}
             </motion.div>
           </motion.div>
         )}

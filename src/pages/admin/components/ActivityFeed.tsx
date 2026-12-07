@@ -20,7 +20,7 @@ export default function ActivityFeed({ items }: { items: ActivityItem[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="text-[#a0a0b0] text-sm py-6 text-center flex flex-col items-center gap-2">
+      <div className="adm-dense py-6 text-center flex flex-col items-center gap-2" style={{ color: "var(--text-muted)" }}>
         <Activity className="w-5 h-5 opacity-50" />
         No recent activity
       </div>
@@ -35,23 +35,27 @@ export default function ActivityFeed({ items }: { items: ActivityItem[] }) {
           initial={reducedMotion ? {} : { opacity: 0, x: -6 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.2, delay: reducedMotion ? 0 : i * 0.01 }}
-          className="flex items-center gap-3 py-2 px-1 rounded-lg hover:bg-white/[0.02]"
+          className="flex items-center gap-3 py-2 px-1 rounded-lg"
+          style={{ borderRadius: "var(--radius-input)" }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = "var(--surface-2)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
         >
           <span
             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-              ICON_TINT[item.type] ?? "text-[#a0a0b0] bg-white/5"
+              ICON_TINT[item.type] ?? ""
             }`}
+            style={ICON_TINT[item.type] ? undefined : { color: "var(--text-muted)", background: "var(--surface-2)" }}
           >
             {ICONS[item.type] ?? <Activity className="w-4 h-4" />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-white truncate capitalize">
+            <p className="adm-dense truncate capitalize" style={{ color: "var(--text)" }}>
               {item.label.replace(/_/g, " ")}
             </p>
-            <p className="text-xs text-[#a0a0b0]">{item.sub}</p>
+            <p className="adm-meta">{item.sub}</p>
           </div>
           {item.at && (
-            <span className="text-[10px] text-[#a0a0b0]/70 shrink-0 whitespace-nowrap">
+            <span className="adm-meta shrink-0 whitespace-nowrap">
               {formatDate(item.at)}
             </span>
           )}

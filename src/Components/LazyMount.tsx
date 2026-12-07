@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 
 type LazyMountProps = {
   children: ReactNode;
@@ -31,6 +32,13 @@ export default function LazyMount({
 }: LazyMountProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(shouldBypassLazyMount);
+  /* A link like /#testimonials points into gated content, so a deep link has to
+     mount immediately — otherwise there is nothing at that anchor to scroll to. */
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) setVisible(true);
+  }, [hash]);
 
   useEffect(() => {
     if (visible) return;

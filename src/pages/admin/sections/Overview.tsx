@@ -83,9 +83,9 @@ export default function Overview({
 
       {/* Earnings + funnel */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-white font-medium mb-1">Earnings — last 30 days</h3>
-          <p className="text-xs text-[#a0a0b0] mb-4">Gross delivery value per day</p>
+        <div className="adm-panel p-5">
+          <h3 className="adm-card-title mb-1">Earnings — last 30 days</h3>
+          <p className="adm-meta mb-4">Gross delivery value per day</p>
           {earningsDay?.available ? (
             <BarChart
               data={earningsDay.data.map((d) => ({
@@ -100,11 +100,11 @@ export default function Overview({
           )}
         </div>
 
-        <div className="glass-card rounded-xl p-5">
+        <div className="adm-panel p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-medium">Delivery funnel</h3>
+            <h3 className="adm-card-title">Delivery funnel</h3>
             {funnel?.available && (
-              <span className="text-xs text-[#a0a0b0]">
+              <span className="adm-meta">
                 {funnel.data.completionRate}% completion
               </span>
             )}
@@ -119,8 +119,8 @@ export default function Overview({
 
       {/* Site + waitlist quick stats + activity */}
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 glass-card rounded-xl p-5">
-          <h3 className="text-white font-medium mb-4">Recent activity</h3>
+        <div className="lg:col-span-2 adm-panel p-5">
+          <h3 className="adm-card-title mb-4">Recent activity</h3>
           {activity?.available ? (
             <ActivityFeed items={activity.data} />
           ) : (
@@ -131,29 +131,29 @@ export default function Overview({
         <div className="space-y-4">
           {stats && (
             <>
-              <div className="flex items-center gap-3 glass-card rounded-xl p-4">
-                <Clock className="w-5 h-5 text-[#4d7dff]" />
+              <div className="flex items-center gap-3 adm-panel p-4">
+                <Clock className="w-5 h-5" style={{ color: "var(--accent-hover)" }} />
                 <div>
-                  <p className="text-2xl font-bold text-white">{stats.visits.today}</p>
-                  <p className="text-xs text-[#a0a0b0]">Site visits today</p>
+                  <p className="text-2xl font-bold" style={{ color: "var(--text)", fontVariantNumeric: "tabular-nums" }}>{stats.visits.today}</p>
+                  <p className="adm-meta">Site visits today</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 glass-card rounded-xl p-4">
-                <CheckCircle2 className="w-5 h-5 text-[#34d399]" />
+              <div className="flex items-center gap-3 adm-panel p-4">
+                <CheckCircle2 className="w-5 h-5" style={{ color: "var(--success)" }} />
                 <div>
-                  <p className="text-2xl font-bold text-white">
+                  <p className="text-2xl font-bold" style={{ color: "var(--text)", fontVariantNumeric: "tabular-nums" }}>
                     {stats.waitlist.total}
                   </p>
-                  <p className="text-xs text-[#a0a0b0]">Waitlist signups</p>
+                  <p className="adm-meta">Waitlist signups</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 glass-card rounded-xl p-4">
-                <XCircle className="w-5 h-5 text-[#f5c842]" />
+              <div className="flex items-center gap-3 adm-panel p-4">
+                <XCircle className="w-5 h-5" style={{ color: "var(--warning)" }} />
                 <div>
-                  <p className="text-2xl font-bold text-white">
+                  <p className="text-2xl font-bold" style={{ color: "var(--text)", fontVariantNumeric: "tabular-nums" }}>
                     {stats.waitlist.thisWeek}
                   </p>
-                  <p className="text-xs text-[#a0a0b0]">Signups this week</p>
+                  <p className="adm-meta">Signups this week</p>
                 </div>
               </div>
             </>

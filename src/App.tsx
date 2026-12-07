@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./Components/Navbar/Navbar";
 import Hero from "./Components/HeroSection/Hero";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./App.css";
-import WaitlistModal from "./Components/WaitlistModal";
 import Footer from "./Components/Footer";
 import ScrollToTop from "./Components/MoveToTop/ScrollToTop";
+import RouteScrollReset from "./Components/MoveToTop/RouteScrollReset";
 import {
   Seo,
   organizationSchema,
@@ -22,6 +22,10 @@ import PageLoader from "./Components/PageLoader";
 import NotFound from "./Components/NotFound";
 import { faqs } from "./content/faq";
 import { usePageVisit } from "./hooks/usePageVisit";
+import {
+  WaitlistModalProvider,
+  useWaitlistModal,
+} from "./context/WaitlistModalContext";
 
 const StatsBar = lazy(() => import("./Components/StatsBar"));
 const Process = lazy(() => import("./Components/Process/Process"));
@@ -42,25 +46,39 @@ const FaqSection = lazy(() => import("./Components/FaqSection"));
 const ContactCTA = lazy(() => import("./Components/ContactCTA"));
 const BlogDetail = lazy(() => import("./Components/BlogDetail"));
 const PrivacyPolicy = lazy(() => import("./Components/PrivacyPolicy"));
+
+// Marketing pages — one lazy chunk each so the homepage bundle stays small.
+const DeliveryBeninCity = lazy(() => import("./pages/DeliveryBeninCity"));
+const SameDayDelivery = lazy(() => import("./pages/SameDayDelivery"));
+const IntercityDelivery = lazy(() => import("./pages/IntercityDelivery"));
+const BusinessDelivery = lazy(() => import("./pages/BusinessDelivery"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const AppPage = lazy(() => import("./pages/AppPage"));
+const RideWithRidely = lazy(() => import("./pages/RideWithRidely"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Faq = lazy(() => import("./pages/Faq"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const Terms = lazy(() => import("./pages/Terms"));
+const BlogIndex = lazy(() => import("./pages/BlogIndex"));
+
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminDesign = lazy(() => import("./pages/admin/_Design"));
+const AdminSessionProvider = lazy(() =>
+  import("./pages/admin/session").then((m) => ({ default: m.AdminSessionProvider })),
+);
 
-function MarketingSite() {
+function MarketingSiteContent() {
   usePageVisit();
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const openModal = () => setModalOpen(true);
+  const { open } = useWaitlistModal();
 
   return (
-    <div
-      className="overflow-clip h-full pt-20"
-      style={{ backgroundColor: "#0a0a0f" }}
-    >
+    <div className="overflow-clip h-full pt-20" style={{ backgroundColor: "var(--paper)" }}>
       <Navbar />
       <ScrollToTop />
-      <WaitlistModal show={modalOpen} onClose={() => setModalOpen(false)} />
-      <StickySignupBar onOpenModal={openModal} />
+      <RouteScrollReset />
+      <StickySignupBar onOpenModal={() => open()} />
 
       <Routes>
         <Route
@@ -69,7 +87,7 @@ function MarketingSite() {
             <>
               <Seo
                 title="Ridely — Package Delivery & Rider Tracking in Nigeria"
-                description="Send documents, food and parcels across Benin City, Lagos and Abuja with verified riders and live GPS tracking. Transparent pricing, 30-minute deliveries."
+                description="Send documents, food and parcels across Port Harcourt, Lagos and Abuja with verified riders and live GPS tracking. Transparent pricing, 30-minute deliveries."
                 path="/"
                 jsonLd={[
                   organizationSchema(),
@@ -87,7 +105,9 @@ function MarketingSite() {
                   <Process />
                   <HeroHighlightDemo />
                   <PrioritySec />
-                  <Testimonials />
+                  <div id="testimonials" className="scroll-mt-28">
+                    <Testimonials />
+                  </div>
                 </Suspense>
               </LazyMount>
               <LazyMount minHeight="40rem" rootMargin="400px">
@@ -99,14 +119,117 @@ function MarketingSite() {
                 <Suspense fallback={null}>
                   <BlogSection />
                   <TimelineDemo />
-                  <JoinWaitlistSection onOpenModal={openModal} />
+                  <JoinWaitlistSection onOpenModal={() => open()} />
                   <FaqSection />
                   <ContactCTA />
-                  <Footer />
-                  <CookieNotice />
                 </Suspense>
               </LazyMount>
             </>
+          }
+        />
+
+        <Route
+          path="/delivery-benin-city"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <DeliveryBeninCity />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/same-day-delivery"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <SameDayDelivery />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/intercity-delivery"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <IntercityDelivery />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/business-delivery"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <BusinessDelivery />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/pricing"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <Pricing />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/app"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <AppPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/ride-with-ridely"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <RideWithRidely />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <About />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/contact"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <Contact />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/faq"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <Faq />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/how-it-works"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <HowItWorks />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/terms"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <Terms />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/blog"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <BlogIndex />
+            </Suspense>
           }
         />
         <Route
@@ -127,7 +250,20 @@ function MarketingSite() {
         />
         <Route path="*" element={<NotFound />} />
       </Routes>
+
+      {/* Rendered outside the router outlet so every page, including the 404,
+          ends with the same navigation and legal links. */}
+      <Footer />
+      <CookieNotice />
     </div>
+  );
+}
+
+function MarketingSite() {
+  return (
+    <WaitlistModalProvider>
+      <MarketingSiteContent />
+    </WaitlistModalProvider>
   );
 }
 
@@ -164,7 +300,9 @@ function App() {
         path="/admin/login"
         element={
           <Suspense fallback={<PageLoader />}>
-            <AdminLogin />
+            <AdminSessionProvider>
+              <AdminLogin />
+            </AdminSessionProvider>
           </Suspense>
         }
       />

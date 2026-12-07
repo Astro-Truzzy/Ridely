@@ -6,6 +6,7 @@ import Section from "../components/Section";
 import BarChart from "../components/BarChart";
 import Leaderboard from "../components/Leaderboard";
 import WalletBalances from "../components/WalletBalances";
+import LedgerTrail from "../components/LedgerTrail";
 import { PanelUnavailable } from "../components/PanelState";
 import { formatNaira, formatCompact } from "../format";
 
@@ -70,25 +71,29 @@ export default function Finance({
       {/* Per-customer wallet balances */}
       <WalletBalances onAuthError={onAuthError} />
 
+      {/* Append-only money trail — read-only, no write path exists */}
+      <LedgerTrail onAuthError={onAuthError} />
+
       {/* Earnings over time with bucket toggle */}
-      <div className="glass-card rounded-xl p-5">
+      <div className="adm-panel p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-white font-medium">Earnings over time</h3>
-            <p className="text-xs text-[#a0a0b0] mt-0.5">
+            <h3 className="adm-card-title">Earnings over time</h3>
+            <p className="adm-meta mt-0.5">
               Gross delivery value · {activeBucket.window}
             </p>
           </div>
-          <div className="inline-flex rounded-lg bg-white/[0.03] p-0.5">
+          <div className="inline-flex p-0.5" style={{ borderRadius: "var(--radius-input)", background: "var(--surface-2)" }}>
             {BUCKETS.map((b) => (
               <button
                 key={b.id}
                 onClick={() => setBucket(b.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  bucket === b.id
-                    ? "bg-[#175aff] text-white"
-                    : "text-[#a0a0b0] hover:text-white"
-                }`}
+                className="px-3 py-1.5 text-xs font-medium transition-colors"
+                style={{
+                  borderRadius: "var(--radius-input)",
+                  background: bucket === b.id ? "var(--accent)" : "transparent",
+                  color: bucket === b.id ? "#fff" : "var(--text-muted)",
+                }}
               >
                 {b.label}
               </button>
@@ -127,7 +132,7 @@ export default function Finance({
             />
             <Leaderboard
               title="Top customers by spend"
-              accent="#34d399"
+              accent="var(--success)"
               rows={leaderboards.data.topCustomers.map((c) => ({
                 id: c.id,
                 name: c.name,

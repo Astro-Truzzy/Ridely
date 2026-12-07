@@ -2,18 +2,18 @@
 /**
  * Per-route static HTML, without a browser.
  *
- * Vite emits a single dist/index.html for every URL, so `/blog/foo` and
- * `/privacy-policy` were served with the homepage <title>, description and
- * canonical. That is the classic SPA indexation trap: every URL looks like a
+ * Vite emits a single dist/index.html for every URL, so `/pricing` and
+ * `/delivery-benin-city` would be served with the homepage <title>, description
+ * and canonical. That is the classic SPA indexation trap: every URL looks like a
  * duplicate of `/`.
  *
  * This step reads the built dist/index.html, rewrites the head tags for each
  * public route, and writes dist/<route>/index.html. Vercel serves those static
  * files before falling back to the SPA rewrite.
  *
- * The <div id="root"> stays empty, so the app still renders client-side — but
- * crawlers that do not execute JS now get the correct title, description,
- * canonical, Open Graph tags and a real <noscript> summary per URL.
+ * The route list comes from src/content/site-pages.json — the same file the
+ * React app and the sitemap read — so a page can never exist in one place and
+ * be missing from the other.
  *
  * If scripts/prerender.cjs has already written full HTML for a route (that
  * needs `puppeteer`), this script leaves that file untouched.
@@ -38,21 +38,16 @@ function readJson(relativePath) {
 }
 
 function buildRoutes() {
+  const { pages } = readJson("src/content/site-pages.json");
   const { posts } = readJson("src/content/blog.json");
 
   return [
-    {
-      path: "/",
-      title: "Ridely — Package Delivery & Rider Tracking in Nigeria",
-      description:
-        "Send documents, food and parcels across Benin City, Lagos and Abuja with verified riders and live GPS tracking. Transparent pricing, 30-minute deliveries.",
-    },
-    {
-      path: "/privacy-policy",
-      title: "Privacy Policy | Ridely Package Delivery",
-      description:
-        "How Ridely collects, uses, and protects your personal data — including location data used for live delivery tracking.",
-    },
+    ...pages.map((page) => ({
+      path: page.path,
+      title: page.title,
+      description: page.description,
+      noscriptBody: page.summary,
+    })),
     ...posts.map((post) => ({
       path: `/blog/${post.slug}`,
       title: `${post.title} | Ridely Blog`,

@@ -1,0 +1,125 @@
+{
+  "$comment": "Single source of truth for every public route. Read by the React app (src/Lib/pages.ts), by generate-sitemap.cjs, scripts/generate-route-html.cjs and scripts/prerender.cjs. Adding a page means adding an entry here plus a component in App.tsx.",
+  "pages": [
+    {
+      "path": "/",
+      "title": "Ridely — Package Delivery & Rider Tracking in Nigeria",
+      "description": "Send documents, food and parcels across Port Harcourt, Lagos and Abuja with verified riders and live GPS tracking. Transparent pricing, 30-minute deliveries.",
+      "summary": "Ridely is a last-mile delivery platform launching in Port Harcourt, with verified riders, live GPS tracking and transparent distance-based pricing. Most intra-city deliveries arrive within 30 minutes.",
+      "changefreq": "weekly",
+      "priority": 1.0
+    },
+    {
+      "path": "/delivery-benin-city",
+      "title": "Dispatch Rider in Port Harcourt | Courier & Parcel Delivery",
+      "description": "Need a dispatch rider in Port Harcourt? Ridely moves documents, food and parcels across GRA, Woji, Diobu and Trans Amadi with live GPS tracking and a price quoted before you book.",
+      "summary": "Ridely is a dispatch and courier service built for Port Harcourt. We move documents, food, clothing, cosmetics and parcels across GRA, Woji, Diobu, Trans Amadi, Rumuola and Old Aba Road, with live GPS tracking and a price quoted before you book.",
+      "changefreq": "weekly",
+      "priority": 0.9
+    },
+    {
+      "path": "/same-day-delivery",
+      "title": "Same-Day Delivery in Port Harcourt | Ridely",
+      "description": "Book a rider in minutes and get your package delivered across Port Harcourt the same day. Most trips finish in under 30 minutes, with live tracking from pickup to drop-off.",
+      "summary": "Ridely offers same-day and express delivery inside Port Harcourt. Book a rider, get a distance-based quote, and follow the package on a live map until it reaches the recipient. Most intra-city trips finish in under 30 minutes.",
+      "changefreq": "weekly",
+      "priority": 0.9
+    },
+    {
+      "path": "/intercity-delivery",
+      "title": "Intercity Courier from Port Harcourt | Lagos & Abuja",
+      "description": "Ridely is opening intercity routes from Port Harcourt to Lagos and Abuja. Join the waitlist to send your first parcel on a tracked, verified route.",
+      "summary": "Ridely is preparing intercity courier routes from Port Harcourt to Lagos and Abuja. Parcels are handed between verified riders and tracked end to end. Join the waitlist to send on the first runs.",
+      "changefreq": "monthly",
+      "priority": 0.8
+    },
+    {
+      "path": "/business-delivery",
+      "title": "Delivery for Small Businesses in Nigeria | Ridely",
+      "description": "Bulk pickups, scheduled runs, business billing and merchant onboarding for shops, pharmacies and food vendors in Port Harcourt. Move your deliveries off WhatsApp and onto Ridely.",
+      "summary": "Ridely for Business gives shops, pharmacies, food vendors and online sellers in Port Harcourt bulk pickups, scheduled delivery runs, consolidated billing and a dashboard of every trip.",
+      "changefreq": "monthly",
+      "priority": 0.8
+    },
+    {
+      "path": "/pricing",
+      "title": "Delivery Prices in Port Harcourt — How Ridely Quotes",
+      "description": "Distance-based delivery pricing with the quote shown before you book. See what affects the price of a delivery in Port Harcourt, what insurance covers, and how payment works.",
+      "summary": "Ridely prices deliveries by distance and parcel size, and shows the full quote before you confirm a booking. This page explains what changes the price, what the standard protection policy covers, and the payment methods available.",
+      "changefreq": "monthly",
+      "priority": 0.9
+    },
+    {
+      "path": "/app",
+      "title": "Ridely App — Live Package Tracking in Nigeria",
+      "description": "Track every package on a live map, get delivery notifications and keep your order history in one place. See what the Ridely app does and join the waitlist for early access.",
+      "summary": "The Ridely app is where customers book riders, follow deliveries on a live map, receive pickup and drop-off notifications and keep a record of past orders. Join the waitlist for early access in Port Harcourt.",
+      "changefreq": "monthly",
+      "priority": 0.7
+    },
+    {
+      "path": "/ride-with-ridely",
+      "title": "Become a Dispatch Rider in Port Harcourt | Ridely",
+      "description": "Join the Ridely rider fleet in Port Harcourt. Choose your own hours, ride for verified customers, and see the payout for every trip before you accept it.",
+      "summary": "Ridely is onboarding dispatch riders in Port Harcourt. Riders choose their hours, accept trips with the payout shown up front, and work with verified customers and businesses. Apply to join the rider fleet.",
+      "changefreq": "weekly",
+      "priority": 0.8
+    },
+    {
+      "path": "/about",
+      "title": "About Ridely — Last-Mile Delivery in Port Harcourt",
+      "description": "Ridely is a Port Harcourt delivery startup building tracked, verified last-mile logistics for Nigerian streets. Meet the team and read the story so far.",
+      "summary": "Ridely is a Nigerian last-mile delivery startup based in Port Harcourt. The team built the first working prototype at the Techstars Hackathon, where it placed second, and is now preparing a full launch across Rivers State.",
+      "changefreq": "monthly",
+      "priority": 0.6
+    },
+    {
+      "path": "/contact",
+      "title": "Contact Ridely — Support, Partnerships & Press",
+      "description": "Talk to the Ridely team about a delivery, rider onboarding, a business account or press. Call +234 916 503 2925, email us, or send a message from this page.",
+      "summary": "Contact Ridely for delivery support, rider onboarding, business accounts, partnerships or press. Our office is at 19 Ewanbor Street, Port Harcourt, and our phone line is +234 916 503 2925.",
+      "changefreq": "monthly",
+      "priority": 0.7
+    },
+    {
+      "path": "/faq",
+      "title": "Ridely Help Centre — Delivery FAQs",
+      "description": "Answers to common questions about sending packages with Ridely: what you can send, how tracking works, insurance, payment methods, rider onboarding and claims.",
+      "summary": "The Ridely help centre answers the questions customers and riders ask most: what can be sent, how live tracking works, what the protection policy covers, which payment methods are accepted, and what to do when something goes wrong.",
+      "changefreq": "monthly",
+      "priority": 0.7
+    },
+    {
+      "path": "/how-it-works",
+      "title": "How to Send a Package in Nigeria | Ridely Guide",
+      "description": "A step-by-step guide to booking a rider, packaging a parcel properly, tracking it across town, and what to do if a delivery goes wrong.",
+      "summary": "A practical guide to sending a parcel with Ridely: enter your pickup and drop-off, get a quote, hand the package to a verified rider, and follow the delivery on a live map until someone signs for it.",
+      "changefreq": "monthly",
+      "priority": 0.7
+    },
+    {
+      "path": "/terms",
+      "title": "Terms of Service | Ridely",
+      "description": "The terms that apply when you use Ridely to send or receive a package, or ride with Ridely as a delivery partner.",
+      "summary": "These terms explain the agreement between you and Ridely when you book a delivery, receive a package or ride as a delivery partner, including pricing, prohibited items, claims and liability.",
+      "changefreq": "yearly",
+      "priority": 0.3
+    },
+    {
+      "path": "/blog",
+      "title": "Ridely Blog — Delivery Insights & Updates",
+      "description": "Stories, milestones and practical delivery guides from the Ridely team — from hackathon nights to how we think about last-mile logistics in Nigeria.",
+      "summary": "The Ridely blog collects company updates, product milestones and practical guides to sending parcels around Port Harcourt and beyond.",
+      "changefreq": "weekly",
+      "priority": 0.7
+    },
+    {
+      "path": "/privacy-policy",
+      "title": "Privacy Policy | Ridely Package Delivery",
+      "description": "How Ridely collects, uses, and protects your personal data — including location data used for live delivery tracking.",
+      "summary": "Ridely's privacy policy explains what personal data we collect, how location data is used for delivery tracking, how long we keep records, and how to request access to or deletion of your data.",
+      "changefreq": "yearly",
+      "priority": 0.3
+    }
+  ]
+}

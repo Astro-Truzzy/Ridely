@@ -43,6 +43,8 @@ Technical SEO gets you *eligible*. It does not get you *ranked*. Right now Ridel
 - **Zero pages** matching what a customer types into Google.
 - **No About, Contact, Terms, or pricing page** — the trust pages Google and users expect from a company handling parcels.
 
+> **Status (2026-12-04):** addressed. All 13 landing pages from §3 now exist, with real page copy (~600–1200 words each), unique titles/descriptions, per-page JSON-LD, and entries in `public/sitemap.xml`. The route list lives in `src/content/site-pages.json` — that one file drives the router, the sitemap, the static shells and the prerender, so add new pages there. `/pricing` ships without figures until real rates are supplied (`src/content/pricing.ts` → `rateCards`).
+
 Nobody searches "Ridely Shines at Techstars Hackathon". People search **"dispatch rider in Benin City"**.
 
 ---
@@ -125,7 +127,7 @@ Also add the trust pages before chasing rankings: `/about`, `/contact`, `/terms`
 1. Run `node scripts/optimize-images.cjs`, rebuild, confirm CWV.
 2. Verify prerender output in production; submit sitemap in GSC.
 3. Google Business Profile + NAP + reviews.
-4. Build `/delivery-benin-city`, `/pricing`, `/ride-with-ridely`, `/about`, `/contact`.
+4. ~~Build `/delivery-benin-city`, `/pricing`, `/ride-with-ridely`, `/about`, `/contact`.~~ Done — plus the other eight landing pages in §3.
 5. Start the 2-posts-a-month cadence against long-tail queries.
 6. Outreach: TechCabal / Techpoint / Nairametrics pitch.
 

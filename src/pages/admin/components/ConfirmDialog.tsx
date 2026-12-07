@@ -50,24 +50,34 @@ export default function ConfirmDialog({
             onClick={loading ? undefined : onCancel}
           />
           <motion.div
-            className="glass-card relative w-full max-w-md rounded-2xl border border-white/[0.08] p-6"
+            className="adm-floating relative w-full max-w-md p-6"
             initial={{ scale: 0.95, y: 8 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 8 }}
             transition={{ duration: 0.15 }}
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                style={{ background: "rgba(255,92,92,0.15)", color: "var(--danger)" }}
+              >
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-white font-semibold">{title}</h3>
-                <div className="text-sm text-[#a0a0b0] mt-1">{message}</div>
+                <h3 className="adm-card-title">{title}</h3>
+                <div className="adm-dense mt-1" style={{ color: "var(--text-muted)" }}>{message}</div>
               </div>
             </div>
 
             {purgeOption && (
-              <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/[0.06] p-3">
+              <label
+                className="mt-4 flex cursor-pointer items-start gap-2.5 p-3"
+                style={{
+                  borderRadius: "var(--radius-input)",
+                  border: "1px solid rgba(255,92,92,0.3)",
+                  background: "rgba(255,92,92,0.06)",
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={purgeOption.checked}
@@ -80,7 +90,7 @@ export default function ConfirmDialog({
                   }
                   className="mt-0.5 h-4 w-4 shrink-0 accent-red-600"
                 />
-                <span className="text-xs text-red-200/90">{purgeOption.label}</span>
+                <span className="adm-dense" style={{ color: "var(--danger)" }}>{purgeOption.label}</span>
               </label>
             )}
             {purgeOption?.purgeConfirmText && (
@@ -90,22 +100,18 @@ export default function ConfirmDialog({
                 onChange={(e) => purgeOption.purgeConfirmText!.onChange(e.target.value)}
                 disabled={loading}
                 placeholder={`Type ${purgeOption.purgeConfirmText.expected} to arm the checkbox above`}
-                className="mt-2 w-full bg-[#1a1a2e] border border-white/[0.08] text-white text-sm px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 placeholder:text-[#a0a0b0]/60"
+                className="adm-input mt-2"
               />
             )}
 
             <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={onCancel}
-                disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm text-[#a0a0b0] hover:text-white bg-white/[0.03] hover:bg-white/[0.06] disabled:opacity-40"
-              >
+              <button onClick={onCancel} disabled={loading} className="adm-btn adm-btn-secondary">
                 Cancel
               </button>
               <button
                 onClick={onConfirm}
                 disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-500 disabled:opacity-60"
+                className="adm-btn adm-btn-danger-filled"
               >
                 {loading ? "Deleting…" : confirmLabel}
               </button>

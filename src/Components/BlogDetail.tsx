@@ -24,29 +24,22 @@ const createShareUrl = (platform: string, url: string, title: string) => {
   }
 };
 
+const field =
+  "rd-inset w-full px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted-2 focus:border-blue-line focus:ring-2 focus:ring-blue/15";
+
 const BlogDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const post = findPost(id);
 
   const [comments, setComments] = useState<{ name: string; comment: string }[]>(
-    []
+    [],
   );
   const [commentInput, setCommentInput] = useState({ name: "", comment: "" });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    // Fake loading delay
-    const timeout = setTimeout(() => setLoading(false), 500);
-    return () => clearTimeout(timeout);
   }, [id]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
 
   if (!post) {
     return (
@@ -56,37 +49,20 @@ const BlogDetail = () => {
           description="The article you are looking for does not exist."
           noindex
         />
-        <div
-          className="p-10 text-center min-h-[60vh] flex flex-col items-center justify-center"
-          style={{ background: "#0a0a0f", color: "#ffffff" }}
-        >
-          <h2 className="text-2xl font-bold mb-4">Post Not Found</h2>
-          <p className="mb-6" style={{ color: "#a0a0b0" }}>
+        <div className="rd-band rd-band--paper flex min-h-[60vh] flex-col items-center justify-center p-10 text-center">
+          <h2 className="rd-display text-2xl text-ink">Post Not Found</h2>
+          <p className="rd-body mb-6 mt-3 text-muted">
             Sorry, the blog post you are looking for does not exist.
           </p>
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="gradient-blue px-6 py-3 rounded-full font-semibold"
+            className="rd-btn rd-btn--primary"
           >
             Back to Home
           </button>
         </div>
       </>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div
-        className="flex items-center justify-center h-[60vh]"
-        style={{ background: "#0a0a0f" }}
-      >
-        <div
-          className="animate-spin rounded-full h-12 w-12 border-t-4 border-opacity-50"
-          style={{ borderColor: "#175aff", borderTopColor: "transparent" }}
-        />
-      </div>
     );
   }
 
@@ -100,7 +76,7 @@ const BlogDetail = () => {
   // Related posts (exclude current post, show max 2)
   const relatedPosts = blogPosts
     .filter(
-      (p) => p.id !== post.id && p.tags?.some((tag) => post.tags?.includes(tag))
+      (p) => p.id !== post.id && p.tags?.some((tag) => post.tags?.includes(tag)),
     )
     .slice(0, 2);
 
@@ -136,203 +112,182 @@ const BlogDetail = () => {
           ]),
         ]}
       />
-      <div style={{ background: "#0a0a0f" }} className="min-h-screen py-10 px-4">
-      <motion.section
-        className="max-w-4xl mx-auto p-6 md:p-10 glass-card rounded-2xl my-6"
-        style={{ border: "1px solid rgba(255,255,255,0.08)" }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <img
-          src={post.image}
-          alt={post.title}
-          width={1200}
-          height={630}
-          className="w-full h-64 md:h-96 object-cover rounded-xl mb-8"
-        />
-        <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
-          {post.title}
-        </h1>
-        <div
-          className="text-sm mb-8 flex flex-col md:flex-row md:justify-between gap-1"
-          style={{ color: "#a0a0b0" }}
+      <div className="rd-band rd-band--paper min-h-screen px-4 py-10">
+        <motion.section
+          className="rd-panel mx-auto my-6 max-w-4xl p-6 md:p-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
         >
-          <span>By {post.author}</span>
-          <span>
-            <time dateTime={post.date}>{displayDate}</time>
-          </span>
-        </div>
-        <article
-          className="whitespace-pre-line leading-relaxed mb-10 text-base md:text-lg"
-          style={{ color: "#d0d0dc" }}
-        >
-          {post.content}
-        </article>
-
-        {/* Pagination - Next/Previous */}
-        <div className="flex justify-between mt-10 pt-6" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          {prevPost && (
-            <Link
-              to={postPath(prevPost)}
-              className="font-medium transition-colors hover:text-[#4d7dff]"
-              style={{ color: "#175aff" }}
-            >
-              ← Previous Post
-            </Link>
-          )}
-          {nextPost && (
-            <Link
-              to={postPath(nextPost)}
-              className="font-medium ml-auto transition-colors hover:text-[#4d7dff]"
-              style={{ color: "#175aff" }}
-            >
-              Next Post →
-            </Link>
-          )}
-        </div>
-
-        {/* Social Sharing */}
-        <div className="mb-10 mt-8 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <h3 className="text-lg font-semibold mb-4 text-white">Share this article</h3>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href={createShareUrl("twitter", currentUrl, post.title)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition flex items-center gap-2 hover:text-white"
-              style={{ color: "#a0a0b0" }}
-            >
-              <FaXTwitter className="text-xl" />
-              <span>X (Twitter)</span>
-            </a>
-
-            <a
-              href={createShareUrl("linkedin", currentUrl, post.title)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition flex items-center gap-2 hover:text-white"
-              style={{ color: "#a0a0b0" }}
-            >
-              <FaLinkedin className="text-xl" />
-              <span>LinkedIn</span>
-            </a>
-
-            <a
-              href={createShareUrl("facebook", currentUrl, post.title)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition flex items-center gap-2 hover:text-white"
-              style={{ color: "#a0a0b0" }}
-            >
-              <FaFacebookSquare className="text-xl" />
-              <span>Facebook</span>
-            </a>
+          <img
+            src={post.image}
+            alt={post.title}
+            width={1200}
+            height={630}
+            className="mb-8 h-64 w-full rounded-[14px] object-cover md:h-96"
+          />
+          <h1 className="rd-display mb-4 text-3xl text-ink md:text-4xl">
+            {post.title}
+          </h1>
+          <div className="rd-eyebrow mb-8 flex flex-col gap-1 md:flex-row md:justify-between">
+            <span>By {post.author}</span>
+            <span>
+              <time dateTime={post.date}>{displayDate}</time>
+            </span>
           </div>
-        </div>
+          <article className="rd-body mb-10 whitespace-pre-line text-base leading-relaxed text-ink-2 md:text-lg">
+            {post.content}
+          </article>
 
-        {/* Comments */}
-        <section className="mb-10 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <h3 className="text-xl font-semibold mb-4 text-white">Comments</h3>
-
-          <form onSubmit={handleCommentSubmit} className="mb-6 space-y-3">
-            <input
-              type="text"
-              placeholder="Your Name"
-              className="w-full rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#175aff]"
-              style={{
-                background: "#1a1a2e",
-                border: "1px solid rgba(255,255,255,0.1)",
-                color: "#ffffff",
-              }}
-              value={commentInput.name}
-              onChange={(e) =>
-                setCommentInput({ ...commentInput, name: e.target.value })
-              }
-              required
-            />
-            <textarea
-              placeholder="Your Comment"
-              className="w-full rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#175aff]"
-              style={{
-                background: "#1a1a2e",
-                border: "1px solid rgba(255,255,255,0.1)",
-                color: "#ffffff",
-              }}
-              rows={3}
-              value={commentInput.comment}
-              onChange={(e) =>
-                setCommentInput({ ...commentInput, comment: e.target.value })
-              }
-              required
-            />
-            <button
-              type="submit"
-              className="gradient-blue px-5 py-2.5 rounded-full font-semibold"
-            >
-              Submit Comment
-            </button>
-          </form>
-
-          <div>
-            {comments.length === 0 ? (
-              <p style={{ color: "#a0a0b0" }}>
-                No comments yet. Be the first to comment!
-              </p>
-            ) : (
-              comments.map((c, i) => (
-                <div
-                  key={i}
-                  className="mb-4 pb-4"
-                  style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
-                >
-                  <p className="font-semibold text-white">{c.name}</p>
-                  <p className="whitespace-pre-line mt-1" style={{ color: "#a0a0b0" }}>
-                    {c.comment}
-                  </p>
-                </div>
-              ))
+          {/* Pagination - Next/Previous */}
+          <div
+            className="mt-10 flex justify-between pt-6"
+            style={{ borderTop: "1px solid var(--line)" }}
+          >
+            {prevPost && (
+              <Link
+                to={postPath(prevPost)}
+                className="rd-link text-sm font-medium"
+              >
+                ← Previous Post
+              </Link>
+            )}
+            {nextPost && (
+              <Link
+                to={postPath(nextPost)}
+                className="rd-link ml-auto text-sm font-medium"
+              >
+                Next Post →
+              </Link>
             )}
           </div>
-        </section>
 
-        {/* Related Posts */}
-        {relatedPosts.length > 0 && (
-          <section className="mb-6 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-            <h3 className="text-2xl font-semibold mb-6 text-white">Related Posts</h3>
-            <div className="grid md:grid-cols-2 gap-6">
-              {relatedPosts.map((related) => (
-                <motion.div
-                  key={related.id}
-                  whileHover={{ scale: 1.02 }}
-                  className="rounded-xl overflow-hidden transition-all duration-300"
-                  style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                  }}
-                >
-                  <Link to={postPath(related)}>
-                    <img
-                      src={related.image}
-                      alt={related.title}
-                      width={600}
-                      height={315}
-                      loading="lazy"
-                      className="mb-0 h-40 object-cover w-full"
-                    />
-                    <div className="p-4">
-                      <h4 className="text-lg font-bold text-white">{related.title}</h4>
-                      <p className="text-sm mt-1" style={{ color: "#a0a0b0" }}>
-                        {formatPostDate(related.date)}
-                      </p>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
+          {/* Social Sharing */}
+          <div className="mb-10 mt-8 pt-8" style={{ borderTop: "1px solid var(--line)" }}>
+            <h3 className="rd-h3 mb-4 text-lg text-ink">Share this article</h3>
+            <div className="flex flex-wrap gap-4">
+              <a
+                href={createShareUrl("twitter", currentUrl, post.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+              >
+                <FaXTwitter className="text-xl" />
+                <span>X (Twitter)</span>
+              </a>
+
+              <a
+                href={createShareUrl("linkedin", currentUrl, post.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+              >
+                <FaLinkedin className="text-xl" />
+                <span>LinkedIn</span>
+              </a>
+
+              <a
+                href={createShareUrl("facebook", currentUrl, post.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+              >
+                <FaFacebookSquare className="text-xl" />
+                <span>Facebook</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Comments */}
+          <section
+            className="mb-10 pt-8"
+            style={{ borderTop: "1px solid var(--line)" }}
+          >
+            <h3 className="rd-h3 mb-4 text-xl text-ink">Comments</h3>
+
+            <form onSubmit={handleCommentSubmit} className="mb-6 space-y-3">
+              <input
+                type="text"
+                placeholder="Your Name"
+                className={field}
+                value={commentInput.name}
+                onChange={(e) =>
+                  setCommentInput({ ...commentInput, name: e.target.value })
+                }
+                required
+              />
+              <textarea
+                placeholder="Your Comment"
+                className={`${field} resize-none`}
+                rows={3}
+                value={commentInput.comment}
+                onChange={(e) =>
+                  setCommentInput({ ...commentInput, comment: e.target.value })
+                }
+                required
+              />
+              <button type="submit" className="rd-btn rd-btn--primary rd-btn--sm">
+                Submit Comment
+              </button>
+            </form>
+
+            <div>
+              {comments.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No comments yet. Be the first to comment!
+                </p>
+              ) : (
+                comments.map((c, i) => (
+                  <div
+                    key={i}
+                    className="mb-4 border-b border-line pb-4"
+                  >
+                    <p className="rd-h3 text-sm text-ink">{c.name}</p>
+                    <p className="rd-body mt-1 whitespace-pre-line text-sm text-muted">
+                      {c.comment}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </section>
-        )}
-      </motion.section>
+
+          {/* Related Posts */}
+          {relatedPosts.length > 0 && (
+            <section
+              className="mb-6 pt-8"
+              style={{ borderTop: "1px solid var(--line)" }}
+            >
+              <h3 className="rd-h3 mb-6 text-2xl text-ink">Related Posts</h3>
+              <div className="grid gap-6 md:grid-cols-2">
+                {relatedPosts.map((related) => (
+                  <motion.div
+                    key={related.id}
+                    whileHover={{ y: -2 }}
+                    className="rd-card rd-card--lift overflow-hidden"
+                  >
+                    <Link to={postPath(related)}>
+                      <img
+                        src={related.image}
+                        alt={related.title}
+                        width={600}
+                        height={315}
+                        loading="lazy"
+                        className="mb-0 h-40 w-full object-cover"
+                      />
+                      <div className="p-4">
+                        <h4 className="rd-h3 text-lg text-ink">{related.title}</h4>
+                        <p className="rd-body mt-1 text-sm text-muted">
+                          {formatPostDate(related.date)}
+                        </p>
+                      </div>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+          )}
+        </motion.section>
       </div>
     </>
   );

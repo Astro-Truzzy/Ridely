@@ -1,12 +1,15 @@
 export default function PageLoader() {
   return (
     <div
-      className="min-h-screen flex items-center justify-center"
-      style={{ backgroundColor: "#0a0a0f" }}
+      className="flex min-h-screen items-center justify-center"
+      style={{ backgroundColor: "var(--paper)" }}
       aria-busy="true"
       aria-label="Loading"
     >
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#175aff] border-t-transparent" />
+      <div
+        className="h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"
+        style={{ borderColor: "var(--blue)", borderTopColor: "transparent" }}
+      />
     </div>
   );
 }

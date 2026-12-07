@@ -21,7 +21,7 @@ export default function Hotzones({
 
   if (zones.length === 0) {
     return (
-      <div className="glass-card rounded-xl px-4 py-8 text-center text-[#a0a0b0] text-sm">
+      <div className="adm-panel px-4 py-8 text-center adm-dense" style={{ color: "var(--text-muted)" }}>
         No location data yet
       </div>
     );
@@ -37,7 +37,8 @@ export default function Hotzones({
             initial={reducedMotion ? {} : { opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.25, delay: reducedMotion ? 0 : i * 0.015 }}
-            className="relative rounded-lg overflow-hidden border border-white/[0.06]"
+            className="relative overflow-hidden"
+            style={{ borderRadius: "var(--radius-input)", border: "1px solid var(--border)" }}
           >
             {/* sequential heat fill (length + opacity = magnitude) */}
             <div
@@ -49,15 +50,15 @@ export default function Hotzones({
             />
             <div className="relative flex items-center justify-between px-3 py-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[#a0a0b0] text-xs w-5 shrink-0">
+                <span className="adm-meta w-5 shrink-0">
                   #{i + 1}
                 </span>
-                <MapPin className="w-3.5 h-3.5 text-[#4d7dff] shrink-0" />
-                <span className="text-white text-sm truncate font-mono">
+                <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent-hover)" }} />
+                <span className="adm-dense truncate adm-mono">
                   {z.label}
                 </span>
               </div>
-              <span className="text-white text-sm font-semibold shrink-0 ml-2">
+              <span className="adm-dense font-semibold shrink-0 ml-2">
                 {formatCompact(z.count)}
               </span>
             </div>

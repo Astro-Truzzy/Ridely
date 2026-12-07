@@ -9,24 +9,18 @@ export default function NotFound() {
         description="The page you are looking for could not be found."
         noindex
       />
-      <div
-        className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center"
-        style={{ background: "#0a0a0f", color: "#ffffff" }}
-      >
-        <p className="text-sm font-semibold tracking-[0.3em] uppercase" style={{ color: "#175aff" }}>
+      <div className="rd-band rd-band--paper flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
+        <p className="rd-num text-sm font-semibold tracking-[0.3em] text-blue">
           404
         </p>
-        <h1 className="text-3xl md:text-5xl font-extrabold mt-4 mb-4">
+        <h1 className="rd-display mt-4 text-3xl text-ink md:text-5xl">
           This page took a wrong turn
         </h1>
-        <p className="max-w-md mb-8" style={{ color: "#a0a0b0" }}>
+        <p className="rd-body mb-8 mt-4 max-w-md text-muted">
           The link may be broken or the page may have moved. Head back to the
           homepage to keep exploring Ridely.
         </p>
-        <Link
-          to="/"
-          className="gradient-blue px-6 py-3 rounded-full font-semibold"
-        >
+        <Link to="/" className="rd-btn rd-btn--primary">
           Back to Home
         </Link>
       </div>

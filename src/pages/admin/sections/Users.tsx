@@ -7,11 +7,16 @@ import {
   type AppUser,
   type AppMetrics,
   type WaitlistSignup,
+  type DetailRole,
 } from "../../../Lib/admin";
 import StatCard from "../components/StatCard";
 import Section from "../components/Section";
+import DataTable, { type DataColumn } from "../components/DataTable";
 import ConfirmDialog from "../components/ConfirmDialog";
+import UserDrilldown from "../components/UserDrilldown";
 import { PanelUnavailable } from "../components/PanelState";
+import { useAdminQuery } from "../lib/query";
+import { canWrite, type AdminRole } from "../session";
 import { formatDate, formatNaira } from "../format";
 
 const PAGE_SIZE = 25;
@@ -19,12 +24,9 @@ const PAGE_SIZE = 25;
 function RolePill({ role }: { role: string }) {
   return (
     <span
-      className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
-        role === "rider"
-          ? "bg-[#175aff]/20 text-[#4d7dff]"
-          : "bg-purple-500/20 text-purple-300"
-      }`}
+      className={`adm-pill ${role === "rider" ? "adm-pill-info" : "adm-pill-neutral"}`}
     >
+      <i />
       {role}
     </span>
   );
@@ -33,38 +35,44 @@ function RolePill({ role }: { role: string }) {
 export default function Users({
   metrics,
   signups,
+  role,
   onAuthError,
 }: {
   metrics: AppMetrics | null;
   signups: WaitlistSignup[];
+  role: AdminRole | null;
   onAuthError: () => void;
 }) {
   const overview = metrics?.overview;
+  const { get, getInt, set } = useAdminQuery();
+  const search = get("q");
+  const roleFilter = get("role");
+  const page = getInt("page", 0);
+  const detailParam = get("user_detail");
+  const detailId = detailParam.includes(":") ? detailParam.split(":")[1] : null;
+  const detailRole: DetailRole = detailParam.startsWith("rider:") ? "rider" : "customer";
+  const [debounced, setDebounced] = useState(search);
   const [users, setUsers] = useState<AppUser[]>([]);
   const [total, setTotal] = useState(0);
   const [available, setAvailable] = useState(true);
-  const [role, setRole] = useState<"" | "customer" | "rider">("");
-  const [search, setSearch] = useState("");
-  const [debounced, setDebounced] = useState("");
-  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState<AppUser | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [purgeLedger, setPurgeLedger] = useState(false);
   const [purgeConfirm, setPurgeConfirm] = useState("");
 
+  const canDelete = canWrite(role, "users");
+
   useEffect(() => {
     const t = setTimeout(() => setDebounced(search), 300);
     return () => clearTimeout(t);
   }, [search]);
 
-  useEffect(() => setPage(0), [role, debounced]);
-
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetchAppUsers({
-        role: role || undefined,
+        role: roleFilter === "customer" || roleFilter === "rider" ? roleFilter : undefined,
         search: debounced,
         limit: PAGE_SIZE,
         offset: page * PAGE_SIZE,
@@ -77,7 +85,7 @@ export default function Users({
     } finally {
       setLoading(false);
     }
-  }, [role, debounced, page, onAuthError]);
+  }, [roleFilter, debounced, page, onAuthError]);
 
   useEffect(() => {
     load();
@@ -121,7 +129,59 @@ export default function Users({
     }
   }, [pendingDelete, purgeLedger, load, onAuthError]);
 
-  const maxPage = Math.max(Math.ceil(total / PAGE_SIZE) - 1, 0);
+  const columns: DataColumn<AppUser>[] = [
+    { key: "name", label: "Name", render: (u) => u.name },
+    {
+      key: "contact",
+      label: "Contact",
+      render: (u) => (
+        <span>
+          <span className="block truncate max-w-[220px]">{u.email}</span>
+          {u.phone && <span className="adm-meta block">{u.phone}</span>}
+        </span>
+      ),
+    },
+    { key: "role", label: "Role", render: (u) => <RolePill role={u.role} /> },
+    {
+      key: "wallet",
+      label: "Wallet",
+      numeric: true,
+      render: (u) => (u.role === "customer" ? formatNaira(u.wallet_balance) : "—"),
+    },
+    {
+      key: "joined",
+      label: "Joined",
+      render: (u) => (
+        <span className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+          {u.created_at ? formatDate(u.created_at) : "—"}
+        </span>
+      ),
+    },
+    ...(canDelete
+      ? [
+          {
+            key: "actions",
+            label: "Actions",
+            numeric: true,
+            render: (u: AppUser) => (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openDelete(u);
+                }}
+                title={`Delete ${u.name}`}
+                aria-label={`Delete ${u.name}`}
+                className="adm-btn adm-btn-danger-ghost !h-8 !px-2"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            ),
+          } as DataColumn<AppUser>,
+        ]
+      : []),
+  ];
+
+  const filtered = search.trim() !== "" || roleFilter !== "";
 
   return (
     <div className="space-y-8">
@@ -147,7 +207,7 @@ export default function Users({
         )}
       </Section>
 
-      {/* App users table */}
+      {/* App users table — the shared DataTable, URL-driven */}
       <Section
         title="App accounts"
         subtitle={`${total} account${total === 1 ? "" : "s"} with wallet balances`}
@@ -156,14 +216,16 @@ export default function Users({
             <input
               type="search"
               placeholder="Search name, email, phone…"
+              aria-label="Search accounts"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="bg-[#1a1a2e] border border-white/[0.08] text-white text-sm px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#175aff] w-full sm:w-56"
+              onChange={(e) => set({ q: e.target.value })}
+              className="adm-input w-full sm:w-56"
             />
             <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as "" | "customer" | "rider")}
-              className="bg-[#1a1a2e] border border-white/[0.08] text-white text-sm px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#175aff]"
+              value={roleFilter}
+              onChange={(e) => set({ role: e.target.value })}
+              aria-label="Filter by role"
+              className="adm-input w-auto"
             >
               <option value="">All roles</option>
               <option value="customer">Customers</option>
@@ -175,135 +237,78 @@ export default function Users({
         {!available ? (
           <PanelUnavailable label="App accounts aren’t connected yet." />
         ) : (
-          <>
-            <div className="glass-card rounded-xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-white/[0.08] text-[#a0a0b0] text-left">
-                      <th className="px-4 py-3 font-medium">Name</th>
-                      <th className="px-4 py-3 font-medium">Contact</th>
-                      <th className="px-4 py-3 font-medium">Role</th>
-                      <th className="px-4 py-3 font-medium text-right">Wallet</th>
-                      <th className="px-4 py-3 font-medium">Joined</th>
-                      <th className="px-4 py-3 font-medium text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? (
-                      <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-[#a0a0b0]">
-                          Loading…
-                        </td>
-                      </tr>
-                    ) : users.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-[#a0a0b0]">
-                          No accounts found
-                        </td>
-                      </tr>
-                    ) : (
-                      users.map((u) => (
-                        <tr
-                          key={`${u.role}-${u.id}`}
-                          className="border-b border-white/[0.04] hover:bg-white/[0.02]"
-                        >
-                          <td className="px-4 py-3 text-white">{u.name}</td>
-                          <td className="px-4 py-3 text-[#a0a0b0]">
-                            <div className="truncate max-w-[220px]">{u.email}</div>
-                            {u.phone && (
-                              <div className="text-xs text-[#a0a0b0]/70">{u.phone}</div>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <RolePill role={u.role} />
-                          </td>
-                          <td className="px-4 py-3 text-right text-white font-medium">
-                            {u.role === "customer" ? formatNaira(u.wallet_balance) : "—"}
-                          </td>
-                          <td className="px-4 py-3 text-[#a0a0b0] whitespace-nowrap">
-                            {u.created_at ? formatDate(u.created_at) : "—"}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              onClick={() => openDelete(u)}
-                              title={`Delete ${u.name}`}
-                              aria-label={`Delete ${u.name}`}
-                              className="inline-flex items-center justify-center p-1.5 rounded-lg text-[#a0a0b0] hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {maxPage > 0 && (
-              <div className="flex items-center justify-between mt-3">
+          <DataTable
+            columns={columns}
+            rows={users}
+            rowKey={(u) => `${u.role}-${u.id}`}
+            total={total}
+            page={page}
+            pageSize={PAGE_SIZE}
+            onPage={(p) => set({ page: p === 0 ? null : p }, { resetPage: false })}
+            selectedKey={detailId ? `${detailRole}-${detailId}` : null}
+            onRowClick={(u) =>
+              set({ user_detail: `${u.role}:${u.id}` }, { resetPage: false })
+            }
+            loading={loading}
+            filtered={filtered}
+            emptyTitle="No app accounts yet"
+            emptyHint="Accounts appear here once customers and riders sign up."
+            emptyAction={
+              filtered ? (
                 <button
-                  disabled={page === 0}
-                  onClick={() => setPage((p) => Math.max(p - 1, 0))}
-                  className="px-3 py-1.5 rounded-lg text-sm text-[#a0a0b0] hover:text-white disabled:opacity-40 bg-white/[0.03] hover:bg-white/[0.06]"
+                  type="button"
+                  className="adm-btn adm-btn-secondary"
+                  onClick={() => set({ q: null, role: null })}
                 >
-                  Previous
+                  Clear filters
                 </button>
-                <span className="text-xs text-[#a0a0b0]">
-                  Page {page + 1} of {maxPage + 1}
-                </span>
-                <button
-                  disabled={page >= maxPage}
-                  onClick={() => setPage((p) => Math.min(p + 1, maxPage))}
-                  className="px-3 py-1.5 rounded-lg text-sm text-[#a0a0b0] hover:text-white disabled:opacity-40 bg-white/[0.03] hover:bg-white/[0.06]"
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </>
+              ) : undefined
+            }
+          />
         )}
       </Section>
+
+      <UserDrilldown
+        id={detailId}
+        role={detailRole}
+        onClose={() => set({ user_detail: null }, { resetPage: false })}
+        onAuthError={onAuthError}
+      />
 
       {/* Waitlist signups (pre-launch) */}
       <Section
         title="Waitlist signups"
         subtitle={`${signups.length} shown · marketing-site waitlist`}
       >
-        <div className="glass-card rounded-xl overflow-hidden">
+        <div className="adm-table-wrap">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="adm-table">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[#a0a0b0] text-left">
-                  <th className="px-4 py-3 font-medium">Name</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Role</th>
-                  <th className="px-4 py-3 font-medium">City</th>
-                  <th className="px-4 py-3 font-medium">Joined</th>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">City</th>
+                  <th scope="col">Joined</th>
                 </tr>
               </thead>
               <tbody>
                 {signups.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-[#a0a0b0]">
+                    <td colSpan={5} style={{ textAlign: "center", padding: 32 }} className="adm-meta">
                       No signups yet
                     </td>
                   </tr>
                 ) : (
                   signups.map((s) => (
-                    <tr
-                      key={s.id}
-                      className="border-b border-white/[0.04] hover:bg-white/[0.02]"
-                    >
-                      <td className="px-4 py-3 text-white">{s.name}</td>
-                      <td className="px-4 py-3 text-[#a0a0b0]">{s.email}</td>
-                      <td className="px-4 py-3">
+                    <tr key={s.id}>
+                      <td>{s.name}</td>
+                      <td style={{ color: "var(--text-muted)" }}>{s.email}</td>
+                      <td>
                         <RolePill role={s.role} />
                       </td>
-                      <td className="px-4 py-3 text-[#a0a0b0]">{s.city}</td>
-                      <td className="px-4 py-3 text-[#a0a0b0] whitespace-nowrap">
+                      <td style={{ color: "var(--text-muted)" }}>{s.city}</td>
+                      <td className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
                         {formatDate(s.created_at)}
                       </td>
                     </tr>
@@ -320,7 +325,7 @@ export default function Users({
         title={`Delete ${pendingDelete?.role ?? "user"}?`}
         message={
           <>
-            <span className="text-white">{pendingDelete?.name}</span>
+            <span style={{ color: "var(--text)" }}>{pendingDelete?.name}</span>
             {pendingDelete?.email ? ` (${pendingDelete.email})` : ""} will be
             permanently removed — profile
             {pendingDelete?.role === "customer" ? ", wallet" : ""} and login

@@ -24,7 +24,7 @@ interface BarChartProps {
  */
 export default function BarChart({
   data,
-  color = "#175aff",
+  color = "var(--accent)",
   height = 160,
   formatValue = (v) => String(v),
 }: BarChartProps) {
@@ -34,8 +34,8 @@ export default function BarChart({
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center text-[#a0a0b0] text-sm"
-        style={{ height }}
+        className="flex items-center justify-center adm-dense"
+        style={{ height, color: "var(--text-muted)" }}
       >
         No data
       </div>
@@ -54,9 +54,12 @@ export default function BarChart({
             <div className="relative w-full flex justify-center">
               {/* tooltip */}
               <div className="absolute bottom-full mb-1.5 hidden group-hover:block z-10 whitespace-nowrap">
-                <div className="bg-[#1a1a2e] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs shadow-xl">
-                  <p className="text-white font-medium">{formatValue(d.value)}</p>
-                  <p className="text-[#a0a0b0]">{d.title ?? d.label}</p>
+                <div
+                  className="adm-floating px-2.5 py-1.5 text-xs"
+                  style={{ borderRadius: "var(--radius-input)" }}
+                >
+                  <p className="font-medium" style={{ color: "var(--text)" }}>{formatValue(d.value)}</p>
+                  <p style={{ color: "var(--text-muted)" }}>{d.title ?? d.label}</p>
                 </div>
               </div>
               <motion.div
@@ -67,7 +70,7 @@ export default function BarChart({
                 transition={{ duration: 0.5, delay: reducedMotion ? 0 : i * 0.02 }}
               />
             </div>
-            <span className="text-[10px] text-[#a0a0b0] text-center leading-tight truncate w-full">
+            <span className="adm-chart-axis text-center leading-tight truncate w-full">
               {d.label}
             </span>
           </div>

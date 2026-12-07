@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, LogOut, RefreshCw, X } from "lucide-react";
 import ridelyLogo from "../../../assets/brand";
 import { prefersReducedMotion } from "../format";
-import type { NavItem, SectionId } from "../nav";
+import { SECTION_DESC, type NavItem, type SectionId } from "../nav";
 
 interface SidebarProps {
   nav: NavItem[];
@@ -33,17 +33,24 @@ function NavButton({
     <button
       type="button"
       onClick={() => onSelect(item.id)}
-      title={collapsed ? item.label : undefined}
-      className={`group relative flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-        active
-          ? "text-white"
-          : "text-[#a0a0b0] hover:text-white hover:bg-white/[0.04]"
-      }`}
+      title={`${item.label} — ${SECTION_DESC[item.id]}`}
+      aria-current={active ? "page" : undefined}
+      className="group relative flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium transition-colors hover:text-[var(--text)]"
+      style={{
+        borderRadius: "var(--radius-input)",
+        color: active ? "var(--text)" : "var(--text-muted)",
+        background: active ? "rgba(23,90,255,0.12)" : "transparent",
+      }}
     >
       {active && (
         <motion.span
           layoutId="active-pill"
-          className="absolute inset-0 rounded-xl bg-[#175aff]/15 border border-[#175aff]/30"
+          className="absolute inset-0"
+          style={{
+            borderRadius: "var(--radius-input)",
+            background: "rgba(23,90,255,0.12)",
+            border: "1px solid rgba(23,90,255,0.30)",
+          }}
           transition={{ type: "spring", stiffness: 400, damping: 32 }}
         />
       )}
@@ -64,11 +71,13 @@ function NavButton({
         </AnimatePresence>
         {item.badge ? (
           <span
-            className={`relative z-10 ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-[#175aff] text-white text-[10px] font-bold flex items-center justify-center ${
+            className={`relative z-10 ml-auto min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center ${
               collapsed ? "absolute -top-0.5 -right-0.5" : ""
             }`}
+            style={{ background: "var(--accent)" }}
           >
             {item.badge}
+            <span className="sr-only"> pending</span>
           </span>
         ) : null}
       </span>
@@ -96,7 +105,8 @@ function SidebarInner({
         {isMobile ? (
           <button
             onClick={onCloseMobile}
-            className="p-1.5 text-[#a0a0b0] hover:text-white rounded-lg"
+            className="p-1.5 rounded-lg hover:text-[var(--text)]"
+            style={{ color: "var(--text-muted)" }}
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -104,7 +114,8 @@ function SidebarInner({
         ) : (
           <button
             onClick={onToggleCollapse}
-            className="p-1.5 text-[#a0a0b0] hover:text-white rounded-lg hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded-lg transition-colors hover:text-[var(--text)]"
+            style={{ color: "var(--text-muted)" }}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             <motion.span
@@ -119,7 +130,7 @@ function SidebarInner({
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-2 space-y-1 overflow-y-auto scrollbar-hide">
+      <nav className="flex-1 px-2 space-y-1 overflow-y-auto scrollbar-hide" aria-label="Admin sections">
         {nav.map((item) => (
           <NavButton
             key={item.id}
@@ -135,19 +146,24 @@ function SidebarInner({
       </nav>
 
       {/* Footer actions */}
-      <div className="px-2 py-3 border-t border-white/[0.06] space-y-1">
+      <div className="px-2 py-3 space-y-1 border-t" style={{ borderColor: "var(--border)" }}>
         <button
           onClick={onRefresh}
-          title={collapsed ? "Refresh" : undefined}
-          className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm font-medium text-[#a0a0b0] hover:text-white hover:bg-white/[0.04] transition-colors"
+          title="Refresh dashboard data"
+          aria-label="Refresh dashboard data"
+          disabled={refreshing}
+          className="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium transition-colors hover:text-[var(--text)] disabled:opacity-60"
+          style={{ color: "var(--text-muted)", borderRadius: "var(--radius-input)" }}
         >
           <RefreshCw className={`w-5 h-5 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
-          {!collapsed && <span>Refresh</span>}
+          {!collapsed && <span>{refreshing ? "Refreshing…" : "Refresh"}</span>}
         </button>
         <button
           onClick={onLogout}
-          title={collapsed ? "Log out" : undefined}
-          className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm font-medium text-[#a0a0b0] hover:text-red-300 hover:bg-red-500/[0.06] transition-colors"
+          title="End this admin session"
+          aria-label="Log out"
+          className="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium transition-colors hover:text-[var(--danger)]"
+          style={{ color: "var(--text-muted)", borderRadius: "var(--radius-input)" }}
         >
           <LogOut className="w-5 h-5 shrink-0" />
           {!collapsed && <span>Log out</span>}
@@ -167,7 +183,8 @@ export default function Sidebar(props: SidebarProps) {
       <motion.aside
         animate={{ width: collapsed ? 76 : 240 }}
         transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeInOut" }}
-        className="hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 border-r border-white/[0.08] bg-[#0c0c14]"
+        className="hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 border-r"
+        style={{ background: "var(--surface-1)", borderColor: "var(--border)" }}
       >
         <SidebarInner {...props} isMobile={false} />
       </motion.aside>
@@ -187,10 +204,11 @@ export default function Sidebar(props: SidebarProps) {
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 400, damping: 40 }}
-              className="lg:hidden fixed inset-y-0 left-0 z-50 w-64 border-r border-white/[0.08] bg-[#0c0c14]"
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeInOut" }}
+              className="lg:hidden fixed inset-y-0 left-0 z-50 w-[240px] border-r"
+              style={{ background: "var(--surface-1)", borderColor: "var(--border)" }}
             >
-              <SidebarInner {...props} collapsed={false} isMobile />
+              <SidebarInner {...props} isMobile />
             </motion.aside>
           </>
         )}

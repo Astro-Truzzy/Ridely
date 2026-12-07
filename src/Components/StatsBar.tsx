@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import { Band, Eyebrow } from "./UI/rd";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -11,15 +12,32 @@ interface StatItem {
   prefix?: string;
   label: string;
   isDecimal?: boolean;
+  note: string;
 }
 
 const STATS: StatItem[] = [
-  { value: 32, suffix: "%", label: "Average Savings" },
-  { value: 4.9, suffix: "★", label: "Beta Release Rating", isDecimal: true },
+  {
+    value: 32,
+    suffix: "%",
+    label: "Average savings",
+    note: "Against traditional courier rates on comparable routes.",
+  },
+  {
+    value: 4.9,
+    suffix: "★",
+    label: "Beta release rating",
+    note: "From early riders and customers across three cities.",
+    isDecimal: true,
+  },
 ];
 
+/**
+ * Figures strip. Sits on ink so it continues the frozen hero's ground, then
+ * dissolves into paper at its bottom edge — the hand-off between the dark
+ * opening and the light body happens over ~120px, not on a hard line.
+ */
 const StatsBar = () => {
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -32,11 +50,11 @@ const StatsBar = () => {
 
         gsap.to(obj, {
           val: end,
-          duration: 2,
+          duration: 1.8,
           ease: "power2.out",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 80%",
+            start: "top 85%",
             once: true,
           },
           onUpdate: () => {
@@ -51,39 +69,54 @@ const StatsBar = () => {
   );
 
   return (
-    <section
-      ref={sectionRef}
-      className="bg-[#111118] border-y border-white/8 py-10 lg:py-14"
-      aria-label="Ridely statistics"
-    >
-      <div className="container px-4">
-        <div className="flex overflow-x-auto snap-x snap-mandatory lg:overflow-visible lg:grid lg:grid-cols-2 gap-0 scrollbar-hide max-w-2xl mx-auto">
-          {STATS.map((stat, index) => (
-            <div
-              key={stat.label}
-              className={`flex-shrink-0 snap-center w-[70vw] sm:w-[45vw] lg:w-auto flex flex-col items-center justify-center text-center px-6 py-4 ${
-                index < STATS.length - 1
-                  ? "lg:border-r lg:border-white/10"
-                  : ""
-              }`}
-            >
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2">
-                {stat.prefix && (
-                  <span className="text-[#f5c842]">{stat.prefix}</span>
-                )}
-                <span className="text-[#175aff] stat-counter" data-value={stat.value} data-decimal={stat.isDecimal ? "true" : "false"}>
-                  0
-                </span>
-                <span className="text-[#f5c842]">{stat.suffix}</span>
-              </p>
-              <p className="text-sm sm:text-base text-[#a0a0b0] font-medium">
-                {stat.label}
-              </p>
+    <div ref={sectionRef}>
+      <Band tone="ink" className="pt-16 pb-0 md:pt-20">
+        <div aria-hidden="true" className="rd-tex rd-tex--ink-dots" />
+
+        <div className="relative z-1 mx-auto max-w-6xl px-4 md:px-8">
+          <div className="grid gap-8 border-t border-white/10 pt-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-16">
+            <Eyebrow tone="onink">The numbers so far</Eyebrow>
+
+            <div className="grid gap-10 sm:grid-cols-2 sm:gap-0">
+              {STATS.map((stat, index) => (
+                <div
+                  key={stat.label}
+                  className={`flex flex-col ${
+                    index > 0 ? "sm:border-l sm:border-white/10 sm:pl-10" : "sm:pr-10"
+                  }`}
+                >
+                  <p className="rd-num text-[2.75rem] font-semibold leading-none text-on-ink sm:text-[3.25rem]">
+                    {stat.prefix}
+                    <span
+                      className="stat-counter"
+                      data-value={stat.value}
+                      data-decimal={stat.isDecimal ? "true" : "false"}
+                    >
+                      0
+                    </span>
+                    <span className="text-blue">{stat.suffix}</span>
+                  </p>
+                  <p className="rd-h3 mt-3 text-sm text-on-ink">{stat.label}</p>
+                  <p className="rd-body mt-1.5 max-w-[15rem] text-[0.8rem] leading-relaxed text-on-ink-muted">
+                    {stat.note}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
-    </section>
+
+        {/* Dissolve into the light body. */}
+        <div
+          aria-hidden="true"
+          className="mt-14 h-24 w-full"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent 0%, var(--paper) 92%)",
+          }}
+        />
+      </Band>
+    </div>
   );
 };
 

@@ -1,102 +1,90 @@
-"use client";
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  FaBox,
-  FaMapMarkedAlt,
-  FaMotorcycle,
-  FaUserShield,
-  FaCreditCard,
-  FaClock,
-  FaSmile,
-} from "react-icons/fa";
-import { IoIosArrowDown } from "react-icons/io";
+import { Minus, Plus } from "lucide-react";
 import { faqs } from "../content/faq";
+import { Band, SectionHeading } from "./UI/rd";
 
-// Icons are presentation only — the Q&A copy lives in src/content/faq.ts so
-// the same source can be reused for FAQPage structured data.
-const icons = [
-  <FaBox key="box" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaMapMarkedAlt key="map" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaMotorcycle key="moto" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaUserShield key="shield" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaCreditCard key="card" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaClock key="clock" className="text-xl" style={{ color: "#175aff" }} />,
-  <FaSmile key="smile" className="text-xl" style={{ color: "#175aff" }} />,
-];
-
+/**
+ * Homepage FAQ. Hairline rows instead of floating glass cards — the questions
+ * read as a list you can scan, and only the open answer takes weight.
+ */
 export default function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div
-      className="w-full py-20 px-4 md:px-8"
-      style={{ background: "#111118" }}
-    >
-      <section className="max-w-3xl mx-auto" id="FAQs">
-        <h2 className="text-3xl md:text-5xl font-extrabold text-center mb-4 text-white">
-          Frequently Asked Questions
-        </h2>
-        <p
-          className="text-center mb-12 text-lg"
-          style={{ color: "#a0a0b0" }}
-        >
-          Everything you need to know about Ridely deliveries.
-        </p>
+    <Band id="FAQs" tone="paper" className="py-20 md:py-24">
+      <div className="mx-auto max-w-3xl px-4 md:px-8">
+        <SectionHeading
+          index="06"
+          eyebrow="Questions"
+          align="center"
+          title="The things people ask first."
+          intro="Pricing, coverage, tracking, and payment — answered plainly."
+        />
 
-        <div className="space-y-4">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className="rounded-xl overflow-hidden transition-all duration-300"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                backdropFilter: "blur(8px)",
-              }}
-            >
-              <button
-                onClick={() => toggleFAQ(index)}
-                className="w-full flex items-center justify-between p-5 text-left gap-4"
-              >
-                <div className="flex gap-3 items-center text-white font-semibold text-base md:text-lg">
-                  {icons[index]}
-                  <span>{faq.question}</span>
-                </div>
-                <motion.div
-                  animate={{ rotate: openIndex === index ? 180 : 0 }}
-                  transition={{ type: "spring", stiffness: 200 }}
-                  className="flex-shrink-0"
-                >
-                  <IoIosArrowDown
-                    className="text-2xl"
-                    style={{ color: "#175aff" }}
-                  />
-                </motion.div>
-              </button>
-              <AnimatePresence initial={false}>
-                {openIndex === index && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="px-5 pb-5 leading-relaxed"
-                    style={{ color: "#a0a0b0" }}
+        <div className="mt-12 divide-y divide-line border-y border-line">
+          {faqs.slice(0, 4).map((faq, index) => {
+            const open = openIndex === index;
+            return (
+              <div key={faq.question}>
+                <h3>
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(open ? null : index)}
+                    aria-expanded={open}
+                    className="group flex w-full items-center justify-between gap-6 py-5 text-left"
                   >
-                    {faq.answer}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
+                    <span
+                      className={`rd-h3 text-[1.02rem] transition-colors ${
+                        open ? "text-ink" : "text-ink-2 group-hover:text-ink"
+                      }`}
+                    >
+                      {faq.question}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        open
+                          ? "border-blue-line bg-blue-tint text-blue"
+                          : "border-line text-muted group-hover:border-line-strong group-hover:text-ink"
+                      }`}
+                    >
+                      {open ? (
+                        <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                      )}
+                    </span>
+                  </button>
+                </h3>
+
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <p className="rd-body max-w-2xl pb-6 text-[0.95rem] leading-relaxed text-muted">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
-      </section>
-    </div>
+
+        <div className="mt-8 flex justify-center">
+          <Link to="/faq" className="rd-link text-sm">
+            See all questions in the help centre →
+          </Link>
+        </div>
+      </div>
+    </Band>
   );
 }
