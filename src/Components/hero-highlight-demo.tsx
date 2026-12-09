@@ -1,11 +1,13 @@
 import { motion } from "motion/react";
 import { Check } from "lucide-react";
-import LocMock from "../assets/Images/LocMock.png";
-import DetMock from "../assets/Images/DetMock.png";
-import TracMoc from "../assets/Images/TracMoc.png";
 import { Band, Eyebrow } from "./UI/rd";
 
-const images = [LocMock, DetMock, TracMoc];
+/* Wireframe fan: home screen front-facing in the centre, parcel-size tilted
+ behind on the left, pick-up tilted behind on the right. */
+const IMG = "/Web%20Images/mockups";
+const homeScreen = `${IMG}/home-screen.webp`;
+const parcelSize = `${IMG}/parcel-size.webp`;
+const pickUp = `${IMG}/pick-up.webp`;
 
 const features = [
   "Live GPS tracking — watch your rider move in real time",
@@ -66,16 +68,18 @@ export default function HeroHighlightDemo() {
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 70 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: 88, y: 50, rotate: 22 }}
+
+            whileInView={{ opacity: 1, x: 88, y: -26, rotate: 22 }}
+
             transition={{ delay: 0.35, duration: 0.7, type: "spring", bounce: 0.2 }}
             viewport={{ once: true }}
             className="absolute z-0"
-            style={{ width: "210px", transform: "translateX(78px) translateY(-30px) rotate(11deg)" }}
+            style={{ width: "206px" }}
           >
             <img
-              src={images[2]}
-              alt="Tracking screen"
+              src={pickUp}
+              alt="Rider pickup screen"
               loading="lazy"
               className="h-auto w-full drop-shadow-[0_18px_38px_rgba(11,14,19,0.16)]"
               draggable={false}
@@ -83,16 +87,18 @@ export default function HeroHighlightDemo() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 70 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: -88, y: 56, rotate: -22 }}
+
+            whileInView={{ opacity: 1, x: -88, y: -20, rotate: -22 }}
+
             transition={{ delay: 0.25, duration: 0.7, type: "spring", bounce: 0.2 }}
             viewport={{ once: true }}
             className="absolute z-10"
-            style={{ width: "210px", transform: "translateX(-78px) translateY(-24px) rotate(-11deg)" }}
+            style={{ width: "206px" }}
           >
             <img
-              src={images[1]}
-              alt="Delivery details"
+              src={parcelSize}
+              alt="Parcel size selection screen"
               loading="lazy"
               className="h-auto w-full drop-shadow-[0_18px_38px_rgba(11,14,19,0.16)]"
               draggable={false}
@@ -100,17 +106,19 @@ export default function HeroHighlightDemo() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 70 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 94 }}
+
+            whileInView={{ opacity: 1, y: 24 }}
+
             transition={{ delay: 0.15, duration: 0.7, type: "spring", bounce: 0.2 }}
             viewport={{ once: true }}
             className="relative z-20"
-            style={{ width: "232px", transform: "translateY(22px)" }}
+            style={{ width: "238px" }}
           >
             <img
-              src={images[0]}
-              alt="Location screen"
-              loading="lazy"
+              src={homeScreen}
+              alt="Ridely app home screen"
+              loading="eager"
               className="h-auto w-full drop-shadow-[0_28px_50px_rgba(11,14,19,0.22)]"
               draggable={false}
             />

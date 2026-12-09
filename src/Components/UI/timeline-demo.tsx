@@ -1,8 +1,4 @@
 import { Timeline } from "./timeline";
-import Cert from "../../assets/Images/Ridelycert.jpg";
-import Ridely1 from "../../assets/Images/Ridely1.jpg";
-import Ridely2 from "../../assets/Images/Ridely2.jpg";
-import Ridely3 from "../../assets/Images/Ridely pfp (dark).png"
 import Splash from "../../assets/Images/Riderly.png";
 import Mod from "../../assets/Images/BusMod.png"
 import Ridely4 from "../../assets/Images/Ridely4.png";
@@ -20,265 +16,253 @@ import NewRidely from "../../assets/Images/NewRidely.jpg";
 import MapPH from "../../assets/Images/MapPH.png";
 import RidelyApp from "../../assets/Images/RidelyApp.png";
 
-
-
-
 export function TimelineDemo() {
-  const data = [
-    {
-      title: "September, 2024",
-      content: (
-        <div>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            The founder envisioned the concept behind Ridely and began
-            developing the platform from the ground up, turning an idea into
-            action.
-          </p>
-          <div className="grid grid-cols-2 gap-4">
-            <img
-              src={Splash}
-              alt="startup template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Ridely4}
-              alt="startup template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Mod}
-              alt="startup template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Chart}
-              alt="startup template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Early November, 2024",
-      content: (
-        <div>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            By mid-November, Ridely formed its pioneering team — a powerhouse of
-            talent including a front-end developer, two back-end engineers, a
-            product designer, and a business strategist.
-          </p>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            United by a bold vision, they brought energy, expertise, and
-            relentless drive to kickstart Ridely’s journey.
-          </p>
-          <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-            ✅ Bootstrapped
-          </div>
-          <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-            ✅ Started building the Ridely app
-          </div>
-          <div className="grid grid-cols-2 gap-4 mt-2">
-            <img
-              src={Trust}
-              alt="hero template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Michael}
-              alt="feature template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Mudiaga}
-              alt="bento template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Lily}
-              alt="cards template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Mid November, 2024",
-      content: (
-        <div>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            In a competitive field of seven innovative teams, Ridely emerged as
-            a standout, earning 2nd place at the Techstars Hackathon. The team —
-            made up of the founder, a fullstack developer, and a business
-            strategist — impressed judges with a clear, scalable vision for
-            transforming parcel delivery through technology.
-          </p>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            This early milestone validated Ridely’s potential to solve
-            real-world logistics challenges with precision and innovation. The
-            experience sharpened the team’s strategy, strengthened their
-            synergy, and laid the foundation for what would become a
-            game-changing platform in Nigeria’s delivery ecosystem.
-          </p>
-          <div className="grid grid-cols-2 gap-4">
-            <img
-              src={Hackathon}
-              alt="hero template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Techstars5}
-              alt="feature template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Techstars3}
-              alt="bento template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Techstars6}
-              alt="cards template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Mid January, 2025",
-      content: (
-        <div>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            On January 14th, Ridely marked a major milestone by officially
-            registering as a Limited Liability Company, laying the legal
-            foundation for future growth and operations.
-          </p>
-          <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            This formal recognition not only established our legal identity but
-            also positioned us to operate more strategically, build investor
-            confidence, and scale our logistics innovation with greater
-            structure and credibility.
-          </p>
-          <div className="grid grid-cols-2 gap-4">
-            <img
-              src={Cert}
-              alt="hero template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Ridely1}
-              alt="feature template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Ridely2}
-              alt="bento template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={Ridely3}
-              alt="cards template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "April, 2025",
-      content: (
-        <div>
-          <p className="mb-4 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
-            Where we are today
-          </p>
-          <div className="mb-8">
-            <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-              ✅ Official website launched (formerly a landing page)
-            </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-              🌍 Expanding operations to Port Harcourt city
-            </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-              🛵 Rider recruitment now open
-            </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-              📝 Users can now join the waitlist
-            </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
-              🚀 MVP launching soon
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <img
-              src={LandingPage}
-              alt="hero template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={NewRidely}
-              alt="feature template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={MapPH}
-              alt="bento template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-            <img
-              src={RidelyApp}
-              alt="cards template"
-              width={500}
-              height={500}
-              className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
-            />
-          </div>
-        </div>
-      ),
-    },
-  ];
-  return (
-    <div className="relative w-full overflow-clip">
-      <Timeline data={data} />
-    </div>
-  );
+ const data = [
+ {
+ title: "September, 2024",
+ content: (
+ <div>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ The founder envisioned the concept behind Ridely and began
+ developing the platform from the ground up, turning an idea into
+ action.
+ </p>
+ <div className="grid grid-cols-2 gap-4">
+ <img
+ src={Splash}
+ alt="startup template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Ridely4}
+ alt="startup template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Mod}
+ alt="startup template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Chart}
+ alt="startup template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ </div>
+ </div>
+ ),
+ },
+ {
+ title: "Early November, 2024",
+ content: (
+ <div>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ By mid-November, Ridely formed its pioneering team — a powerhouse of
+ talent including a front-end developer, two back-end engineers, a
+ product designer, and a business strategist.
+ </p>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ United by a bold vision, they brought energy, expertise, and
+ relentless drive to kickstart Ridely’s journey.
+ </p>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ ✅ Bootstrapped
+ </div>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ ✅ Started building the Ridely app
+ </div>
+ <div className="grid grid-cols-2 gap-4 mt-2">
+ <img
+ src={Trust}
+ alt="hero template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Michael}
+ alt="feature template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Mudiaga}
+ alt="bento template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Lily}
+ alt="cards template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ </div>
+ </div>
+ ),
+ },
+ {
+ title: "Mid November, 2024",
+ content: (
+ <div>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ In a competitive field of seven innovative teams, Ridely emerged as
+ a standout, earning 2nd place at the Techstars Hackathon. The team —
+ made up of the founder, a fullstack developer, and a business
+ strategist — impressed judges with a clear, scalable vision for
+ transforming parcel delivery through technology.
+ </p>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ This early milestone validated Ridely’s potential to solve
+ real-world logistics challenges with precision and innovation. The
+ experience sharpened the team’s strategy, strengthened their
+ synergy, and laid the foundation for what would become a
+ game-changing platform in Nigeria’s delivery ecosystem.
+ </p>
+ <div className="grid grid-cols-2 gap-4">
+ <img
+ src={Hackathon}
+ alt="hero template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Techstars5}
+ alt="feature template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Techstars3}
+ alt="bento template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={Techstars6}
+ alt="cards template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ </div>
+ </div>
+ ),
+ },
+ {
+ title: "Mid January, 2025",
+ content: (
+ <div>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ On January 14th, Ridely marked a major milestone by officially
+ registering as a Limited Liability Company, laying the legal
+ foundation for future growth and operations.
+ </p>
+ <p className="mb-8 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ This formal recognition not only established our legal identity but
+ also positioned us to operate more strategically, build investor
+ confidence, and scale our logistics innovation with greater
+ structure and credibility.
+ </p>
+ <div className="rounded-lg border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 md:p-5">
+ <div className="mb-4 flex items-center gap-3">
+ <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-200">
+ RC
+ </div>
+ <div>
+ <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100">Officially incorporated</p>
+ <p className="text-xs text-neutral-600 dark:text-neutral-400">Ridely Ltd · January 14, 2025</p>
+ </div>
+ </div>
+ <div className="grid grid-cols-2 gap-3 text-xs text-neutral-700 dark:text-neutral-300">
+ <div className="rounded-md bg-neutral-50 p-3 dark:bg-neutral-800">
+ <p className="font-medium text-neutral-900 dark:text-neutral-100">Legal identity</p>
+ <p className="mt-1">Registered as a private company limited by shares.</p>
+ </div>
+ <div className="rounded-md bg-neutral-50 p-3 dark:bg-neutral-800">
+ <p className="font-medium text-neutral-900 dark:text-neutral-100">Growth foundation</p>
+ <p className="mt-1">A stronger base for partnerships, operations, and investor confidence.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ ),
+ },
+ {
+ title: "April, 2025",
+ content: (
+ <div>
+ <p className="mb-4 text-xs font-normal text-neutral-800 md:text-sm dark:text-neutral-200">
+ Where we are today
+ </p>
+ <div className="mb-8">
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ ✅ Official website launched (formerly a landing page)
+ </div>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ 🌍 Expanding operations to Port Harcourt city
+ </div>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ 🛵 Rider recruitment now open
+ </div>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ 📝 Users can now join the waitlist
+ </div>
+ <div className="flex items-center gap-2 text-xs text-neutral-700 md:text-sm dark:text-neutral-300">
+ 🚀 MVP launching soon
+ </div>
+ </div>
+ <div className="grid grid-cols-2 gap-4">
+ <img
+ src={LandingPage}
+ alt="hero template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={NewRidely}
+ alt="feature template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={MapPH}
+ alt="bento template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ <img
+ src={RidelyApp}
+ alt="cards template"
+ width={500}
+ height={500}
+ className="h-20 w-full rounded-lg object-cover shadow-[0_0_24px_rgba(34,_42,_53,_0.06),_0_1px_1px_rgba(0,_0,_0,_0.05),_0_0_0_1px_rgba(34,_42,_53,_0.04),_0_0_4px_rgba(34,_42,_53,_0.08),_0_16px_68px_rgba(47,_48,_55,_0.05),_0_1px_0_rgba(255,_255,_255,_0.1)_inset] md:h-44 lg:h-60"
+ />
+ </div>
+ </div>
+ ),
+ },
+ ];
+ return (
+ <div className="relative w-full overflow-clip">
+ <Timeline data={data} />
+ </div>
+ );
 }

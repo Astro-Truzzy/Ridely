@@ -22,6 +22,7 @@ create table if not exists public.waitlist_signups (
   sex text check (sex is null or sex in ('male', 'female')),
   age integer check (age is null or age >= 18),
   phone text,
+  referral_source text,
   created_at timestamptz not null default now(),
   constraint waitlist_signups_email_role_unique unique (email, role)
 );

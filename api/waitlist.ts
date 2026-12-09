@@ -14,6 +14,7 @@ interface WaitlistPayload {
   sex?: string;
   age?: string | number;
   phone?: string;
+  referral_source?: string;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,7 +30,8 @@ function validatePayload(body: unknown): { data?: WaitlistPayload; error?: strin
     return { error: "Invalid request body" };
   }
 
-  const { role, name, email, city, sex, age, phone } = body as WaitlistPayload;
+  const { role, name, email, city, sex, age, phone, referral_source } =
+    body as WaitlistPayload;
 
   if (role !== "customer" && role !== "rider") {
     return { error: "Role must be customer or rider" };
@@ -59,6 +61,10 @@ function validatePayload(body: unknown): { data?: WaitlistPayload; error?: strin
       sex: role === "customer" ? sex : undefined,
       age: role === "rider" ? String(age) : undefined,
       phone: role === "rider" ? phone?.trim() : undefined,
+      referral_source:
+        typeof referral_source === "string" && referral_source.trim()
+          ? referral_source.trim()
+          : undefined,
     },
   };
 }
@@ -91,6 +97,9 @@ function buildAdminEmailHtml(payload: WaitlistPayload) {
     ...(payload.sex ? [["Sex", payload.sex]] : []),
     ...(payload.age ? [["Age", String(payload.age)]] : []),
     ...(payload.phone ? [["Phone", payload.phone]] : []),
+    ...(payload.referral_source
+      ? [["Heard about us via", payload.referral_source.replace(/_/g, " ")]]
+      : []),
   ];
 
   const tableRows = rows
@@ -175,6 +184,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       sex: payload.role === "customer" ? payload.sex : null,
       age: payload.role === "rider" ? parseInt(String(payload.age), 10) : null,
       phone: payload.role === "rider" ? payload.phone : null,
+      referral_source: payload.referral_source ?? null,
     };
 
     const { error: dbError } = await supabase.from("waitlist_signups").insert(row);

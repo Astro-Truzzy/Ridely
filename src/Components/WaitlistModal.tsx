@@ -37,6 +37,7 @@ export default function WaitlistModal({
     sex: "",
     age: "",
     phone: "",
+    referral: "",
   });
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -48,7 +49,7 @@ export default function WaitlistModal({
     onClose();
     // Reset so reopening the modal starts fresh at role selection.
     setRole(null);
-    setFormData({ name: "", email: "", city: "", sex: "", age: "", phone: "" });
+    setFormData({ name: "", email: "", city: "", sex: "", age: "", phone: "", referral: "" });
     setErrors({});
     setSubmitError("");
   };
@@ -87,6 +88,7 @@ export default function WaitlistModal({
         name: formData.name.trim(),
         email: formData.email.trim(),
         city: formData.city.trim(),
+        ...(formData.referral ? { referral_source: formData.referral } : {}),
         ...(role === "customer"
           ? { sex: formData.sex }
           : { age: formData.age, phone: formData.phone.trim() }),
@@ -332,6 +334,31 @@ export default function WaitlistModal({
                     {errors.city && (
                       <p className="mt-1 text-xs text-red-600">{errors.city}</p>
                     )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="referral" className={labelClass}>
+                      How did you hear about us?{" "}
+                      <span className="normal-case">(optional)</span>
+                    </label>
+                    <select
+                      id="referral"
+                      className={`${inputClass} cursor-pointer appearance-none`}
+                      defaultValue=""
+                      onChange={(e) =>
+                        setFormData({ ...formData, referral: e.target.value })
+                      }
+                    >
+                      <option value="" disabled>
+                        Select an option
+                      </option>
+                      <option value="friends_family">Friends or family</option>
+                      <option value="social_media">Social media</option>
+                      <option value="online_ad">An online ad</option>
+                      <option value="radio_tv">Radio or TV</option>
+                      <option value="flyer">Flyer or poster</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
 
                   {submitError && (

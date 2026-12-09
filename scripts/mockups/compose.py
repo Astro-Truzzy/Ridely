@@ -22,10 +22,10 @@ FRAME_H = SH + 2 * (BEZEL + GLASS)
 CANVAS_W = FRAME_W + 2 * MARGIN
 CANVAS_H = FRAME_H + 2 * MARGIN + 20
 
-METAL = (201, 201, 206, 255)        # titanium light
-METAL_DARK = (110, 110, 116, 255)
+METAL = (213, 117, 58, 255) # brand orange #d5753a        # titanium light
+METAL_DARK = (150, 80, 40, 255)
 GLASS_C = (11, 11, 13, 255)
-BTN = (150, 150, 156, 255)
+BTN = (170, 92, 46, 255)
 
 def font(size, bold=True):
     cands = [
@@ -206,6 +206,8 @@ JOBS = [
 ]
 
 for path, top, bottom, shift, slug in JOBS:
+    if len(sys.argv) > 1 and slug not in sys.argv[1:]:
+        continue
     content = load_cropped(path, top, bottom, shift)
     build_mockup(content, slug)
 

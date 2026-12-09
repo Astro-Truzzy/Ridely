@@ -3,6 +3,7 @@ import { Users as UsersIcon, Wallet, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   fetchAppUsers,
+  fetchWaitlistSignups,
   deleteAppUser,
   type AppUser,
   type AppMetrics,
@@ -34,12 +35,10 @@ function RolePill({ role }: { role: string }) {
 
 export default function Users({
   metrics,
-  signups,
   role,
   onAuthError,
 }: {
   metrics: AppMetrics | null;
-  signups: WaitlistSignup[];
   role: AdminRole | null;
   onAuthError: () => void;
 }) {
@@ -51,11 +50,18 @@ export default function Users({
   const detailParam = get("user_detail");
   const detailId = detailParam.includes(":") ? detailParam.split(":")[1] : null;
   const detailRole: DetailRole = detailParam.startsWith("rider:") ? "rider" : "customer";
+  const wSearch = get("wq");
+  const wRole = get("wrole");
+  const wPage = getInt("wpage", 0);
   const [debounced, setDebounced] = useState(search);
   const [users, setUsers] = useState<AppUser[]>([]);
   const [total, setTotal] = useState(0);
   const [available, setAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [signups, setSignups] = useState<WaitlistSignup[]>([]);
+  const [waitlistTotal, setWaitlistTotal] = useState(0);
+  const [waitlistLoading, setWaitlistLoading] = useState(true);
+  const [wDebounced, setWDebounced] = useState(wSearch);
   const [pendingDelete, setPendingDelete] = useState<AppUser | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [purgeLedger, setPurgeLedger] = useState(false);
@@ -67,6 +73,11 @@ export default function Users({
     const t = setTimeout(() => setDebounced(search), 300);
     return () => clearTimeout(t);
   }, [search]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setWDebounced(wSearch), 300);
+    return () => clearTimeout(t);
+  }, [wSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -90,6 +101,28 @@ export default function Users({
   useEffect(() => {
     load();
   }, [load]);
+
+  const loadWaitlist = useCallback(async () => {
+    setWaitlistLoading(true);
+    try {
+      const res = await fetchWaitlistSignups({
+        role: wRole === "customer" || wRole === "rider" ? wRole : undefined,
+        search: wDebounced,
+        limit: PAGE_SIZE,
+        offset: wPage * PAGE_SIZE,
+      });
+      setSignups(res.signups);
+      setWaitlistTotal(res.total);
+    } catch (err) {
+      if (err instanceof Error && err.message === "Unauthorized") onAuthError();
+    } finally {
+      setWaitlistLoading(false);
+    }
+  }, [wRole, wDebounced, wPage, onAuthError]);
+
+  useEffect(() => {
+    loadWaitlist();
+  }, [loadWaitlist]);
 
   const openDelete = useCallback((u: AppUser) => {
     setPendingDelete(u);
@@ -183,6 +216,36 @@ export default function Users({
 
   const filtered = search.trim() !== "" || roleFilter !== "";
 
+  const waitlistColumns: DataColumn<WaitlistSignup>[] = [
+    { key: "name", label: "Name", render: (s) => s.name },
+    {
+      key: "email",
+      label: "Email",
+      render: (s) => (
+        <span className="block truncate max-w-[220px]" style={{ color: "var(--text-muted)" }}>
+          {s.email}
+        </span>
+      ),
+    },
+    { key: "role", label: "Role", render: (s) => <RolePill role={s.role} /> },
+    {
+      key: "city",
+      label: "City",
+      render: (s) => <span style={{ color: "var(--text-muted)" }}>{s.city}</span>,
+    },
+    {
+      key: "joined",
+      label: "Joined",
+      render: (s) => (
+        <span className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+          {formatDate(s.created_at)}
+        </span>
+      ),
+    },
+  ];
+
+  const waitlistFiltered = wSearch.trim() !== "" || wRole !== "";
+
   return (
     <div className="space-y-8">
       <Section
@@ -275,49 +338,57 @@ export default function Users({
         onAuthError={onAuthError}
       />
 
-      {/* Waitlist signups (pre-launch) */}
+      {/* Waitlist signups (pre-launch) — shared DataTable, URL-driven */}
       <Section
         title="Waitlist signups"
-        subtitle={`${signups.length} shown · marketing-site waitlist`}
-      >
-        <div className="adm-table-wrap">
-          <div className="overflow-x-auto">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">City</th>
-                  <th scope="col">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {signups.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: 32 }} className="adm-meta">
-                      No signups yet
-                    </td>
-                  </tr>
-                ) : (
-                  signups.map((s) => (
-                    <tr key={s.id}>
-                      <td>{s.name}</td>
-                      <td style={{ color: "var(--text-muted)" }}>{s.email}</td>
-                      <td>
-                        <RolePill role={s.role} />
-                      </td>
-                      <td style={{ color: "var(--text-muted)" }}>{s.city}</td>
-                      <td className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
-                        {formatDate(s.created_at)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+        subtitle={`${waitlistTotal} signup${waitlistTotal === 1 ? "" : "s"} · marketing-site waitlist`}
+        actions={
+          <div className="flex gap-2">
+            <input
+              type="search"
+              placeholder="Search name, email, city…"
+              aria-label="Search waitlist"
+              value={wSearch}
+              onChange={(e) => set({ wq: e.target.value })}
+              className="adm-input w-full sm:w-56"
+            />
+            <select
+              value={wRole}
+              onChange={(e) => set({ wrole: e.target.value })}
+              aria-label="Filter waitlist by role"
+              className="adm-input w-auto"
+            >
+              <option value="">All roles</option>
+              <option value="customer">Customers</option>
+              <option value="rider">Riders</option>
+            </select>
           </div>
-        </div>
+        }
+      >
+        <DataTable
+          columns={waitlistColumns}
+          rows={signups}
+          rowKey={(s) => s.id}
+          total={waitlistTotal}
+          page={wPage}
+          pageSize={PAGE_SIZE}
+          onPage={(p) => set({ wpage: p === 0 ? null : p }, { resetPage: false })}
+          loading={waitlistLoading}
+          filtered={waitlistFiltered}
+          emptyTitle="No signups yet"
+          emptyHint="Waitlist signups from the marketing site appear here."
+          emptyAction={
+            waitlistFiltered ? (
+              <button
+                type="button"
+                className="adm-btn adm-btn-secondary"
+                onClick={() => set({ wq: null, wrole: null })}
+              >
+                Clear filters
+              </button>
+            ) : undefined
+          }
+        />
       </Section>
 
       <ConfirmDialog

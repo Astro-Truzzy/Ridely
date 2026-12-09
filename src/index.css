@@ -701,74 +701,34 @@ body {
 }
 
 /* ------------------------------------------------- delivery journey stage ---- */
-/* A 3D coverflow of phone mockups. The stage owns the perspective, each slot
-   carries the carousel transform, and the inner float wrapper carries the idle
-   drift — three layers so no two tweens ever write the same property. */
-.dj-mask {
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 9%,
-    #000 91%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 9%,
-    #000 91%,
-    transparent 100%
-  );
-}
-
-.dj-stage {
+/* WebGL stage: a real 3D phone mesh per screen, rendered on a transparent
+   canvas. The glow and floor are DOM layers behind it. */
+.dj-stage3d {
   --pw: clamp(140px, 20vw, 232px);
   position: relative;
   height: clamp(340px, 42vw, 520px);
-  perspective: 1800px;
-  perspective-origin: 50% 46%;
 }
 
-/* z-index is pinned to the slot's 3D depth: browsers ignore z-order across a
-   preserve-3d parent, so without this the back-to-front ordering is left to
-   the compositor and phones can paint over the focused one. */
-.dj-slot {
+.dj-canvas {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--pw) * 1.2225);
-  transform-style: preserve-3d;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-.dj-slot { z-index: 1; }
-
-.dj-float {
-  will-change: transform;
-  filter: drop-shadow(0 24px 32px rgba(11, 14, 19, 0.16));
-}
-
-.dj-float img {
-  display: block;
+  inset: 0;
   width: 100%;
-  height: auto;
-  user-select: none;
-  -webkit-user-drag: none;
+  height: 100%;
+  display: block;
 }
 
 .dj-glow {
   position: absolute;
   left: 50%;
   top: 46%;
-  width: calc(var(--pw) * 2.7);
-  height: calc(var(--pw) * 2.7);
+  width: calc(var(--pw) * 3.1);
+  height: calc(var(--pw) * 3.1);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(31, 107, 255, 0.15) 0%,
-    rgba(31, 107, 255, 0.05) 44%,
+    rgba(163, 91, 111, 0.18) 0%,
+    rgba(163, 91, 111, 0.06) 44%,
     transparent 68%
   );
   pointer-events: none;
@@ -841,8 +801,3 @@ body {
   transform-origin: left center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dj-float {
-    filter: none;
-  }
-}

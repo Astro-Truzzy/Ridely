@@ -6,8 +6,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Band, SectionHeading } from "./UI/rd";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -56,6 +57,23 @@ const STEPS = [
 const N = STEPS.length;
 const ADVANCE_MS = 4200;
 
+/* --- phone geometry, in scene units (matches the mockup's proportions) ------ */
+const BODY_W = 1.047;
+const BODY_H = 2.14;
+const BODY_R = 0.148;
+const BODY_D = 0.085;
+const SCREEN_W = 0.948;
+const SCREEN_H = 2.066;
+const SCREEN_R = 0.108;
+
+/* Screen crop inside the 771x1450 mockup canvas (MARGIN 70 + BEZEL 18 + GLASS 5). */
+const CROP_X = 93;
+const CROP_Y = 93;
+const CROP_W = 585;
+const CROP_H = 1244;
+const TEX_W = 512;
+const TEX_H = Math.round((TEX_W * CROP_H) / CROP_W);
+
 /** Shortest signed distance from the focused step, so the carousel wraps. */
 function wrap(i: number, focus: number) {
   let d = i - focus;
@@ -64,72 +82,96 @@ function wrap(i: number, focus: number) {
   return d;
 }
 
-type Pose = {
+type Target = {
   x: number;
   y: number;
   z: number;
-  rotY: number;
-  scale: number;
-  opacity: number;
-  blur: number;
+  ry: number;
+  s: number;
+  op: number;
 };
 
-/**
- * Coverflow pose for a slot `d` steps from focus. Depth is carried by z, scale
- * and a touch of defocus together — one of the three alone reads as a flat
- * slide rather than a device receding into space.
- */
-function poseFor(d: number, stageW: number): Pose {
+function targetFor(d: number): Target {
   const abs = Math.abs(d);
   const sign = d === 0 ? 0 : Math.sign(d);
-  const unit = stageW * 0.255;
-
-  if (abs === 0) {
-    return { x: 0, y: 0, z: 0, rotY: 0, scale: 1, opacity: 1, blur: 0 };
-  }
-  if (abs === 1) {
-    return {
-      x: sign * unit,
-      y: 8,
-      z: -110,
-      rotY: -sign * 34,
-      scale: 0.84,
-      opacity: 1,
-      blur: 0.5,
-    };
-  }
-  if (abs === 2) {
-    return {
-      x: sign * unit * 1.78,
-      y: 18,
-      z: -260,
-      rotY: -sign * 50,
-      scale: 0.68,
-      opacity: 1,
-      blur: 1.2,
-    };
-  }
-  return {
-    x: sign * unit * 2.4,
-    y: 26,
-    z: -380,
-    rotY: -sign * 58,
-    scale: 0.58,
-    opacity: 0,
-    blur: 2,
-  };
+  if (abs === 0) return { x: 0, y: 0, z: 0, ry: 0, s: 1, op: 1 };
+  if (abs === 1)
+    return { x: sign * 1.18, y: -0.03, z: -1.2, ry: -sign * 0.52, s: 0.9, op: 1 };
+  if (abs === 2)
+    return { x: sign * 2.1, y: -0.08, z: -2.4, ry: -sign * 0.82, s: 0.8, op: 0.55 };
+  return { x: sign * 2.8, y: -0.12, z: -3.4, ry: -sign * 0.95, s: 0.7, op: 0 };
 }
 
-/** Paint order: the focused phone sits on top, nearer slots over farther ones. */
-function applyDepth(slots: HTMLElement[], focus: number) {
-  slots.forEach((slot, i) => {
-    const d = wrap(i, focus);
-    slot.style.zIndex = String(100 - Math.abs(d) * 10);
-  });
+function roundedRectShape(w: number, h: number, r: number) {
+  const s = new THREE.Shape();
+  const hw = w / 2;
+  const hh = h / 2;
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.absarc(hw - r, -hh + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(hw, hh - r);
+  s.absarc(hw - r, hh - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-hw + r, hh);
+  s.absarc(-hw + r, hh - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-hw, -hh + r);
+  s.absarc(-hw + r, -hh + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
 }
+
+/**
+ * ShapeGeometry emits UVs equal to raw vertex positions; remap them to 0..1 so
+ * the screenshot texture lands on the screen instead of tiling off-scale.
+ */
+function screenGeometry() {
+  const geo = new THREE.ShapeGeometry(
+    roundedRectShape(SCREEN_W, SCREEN_H, SCREEN_R),
+    24,
+  );
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(
+      i,
+      (pos.getX(i) + SCREEN_W / 2) / SCREEN_W,
+      (pos.getY(i) + SCREEN_H / 2) / SCREEN_H,
+    );
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+/** Crop the screen out of the transparent mockup and give it rounded corners. */
+function screenTexture(img: HTMLImageElement) {
+  const c = document.createElement("canvas");
+  c.width = TEX_W;
+  c.height = TEX_H;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#0b0e13";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, TEX_W, TEX_H, (SCREEN_R / SCREEN_W) * TEX_W);
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.drawImage(img, CROP_X, CROP_Y, CROP_W, CROP_H, 0, 0, TEX_W, TEX_H);
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+type Phone = {
+  group: THREE.Group;
+  bodyMat: THREE.MeshStandardMaterial;
+  screenMat: THREE.MeshBasicMaterial;
+  tex: THREE.CanvasTexture;
+  cur: Target;
+  phase: number;
+};
 
 export default function DeliveryJourney() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -137,9 +179,13 @@ export default function DeliveryJourney() {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
 
-  const firstRun = useRef(true);
+  const focusRef = useRef(0);
+  focusRef.current = focus;
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
+  const reducedRef = useRef(false);
+  reducedRef.current = reduced;
 
-  /* ---------------------------------------------------------- reduced motion */
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mq.matches);
@@ -148,183 +194,225 @@ export default function DeliveryJourney() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  /* ------------------------------------------------- entry, idle drift, setup */
-  useGSAP(
-    () => {
-      const stage = stageRef.current;
-      if (!stage) return;
+  /* -------------------------------------------------------- three.js stage */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
 
-      const slots = Array.from(stage.querySelectorAll<HTMLElement>(".dj-slot"));
-      if (!slots.length) return;
+    let disposed = false;
+    let started = false;
+    let inView = true;
+    let raf = 0;
 
-      const W = stage.offsetWidth;
-      /* Read the media query directly: this callback runs once on mount, so the
-         `reduced` state is still false here even for reduced-motion readers. */
-      const still =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-      const settle = (slot: HTMLElement, i: number, duration: number, delay: number) => {
-        const p = poseFor(wrap(i, 0), W);
-        gsap.to(slot, {
-          x: p.x,
-          y: p.y,
-          z: p.z,
-          rotationY: p.rotY,
-          scale: p.scale,
-          opacity: p.opacity,
-          duration,
-          delay,
-          ease: "power3.out",
-          overwrite: "auto",
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
+    /* Closer camera => ~15% larger phones in frame. */
+    /* Camera distance sets apparent size: ~21% larger than the original 7.4. */
+    camera.position.set(0, 0, 5.89);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(2.5, 4, 5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xdde6ff, 0.8);
+    rim.position.set(-4, 1.5, -2);
+    scene.add(rim);
+
+    const bodyGeo = new THREE.ExtrudeGeometry(
+      roundedRectShape(BODY_W, BODY_H, BODY_R),
+      {
+        depth: BODY_D,
+        bevelEnabled: true,
+        bevelThickness: 0.012,
+        bevelSize: 0.012,
+        bevelSegments: 3,
+        curveSegments: 20,
+      },
+    );
+    bodyGeo.translate(0, 0, -BODY_D / 2);
+
+    const btnGeo = new THREE.BoxGeometry(0.02, 0.15, 0.034);
+    const scrGeo = screenGeometry();
+
+    const phones: Phone[] = [];
+    const clock = new THREE.Clock();
+
+    const build = (imgs: HTMLImageElement[]) => {
+      if (disposed) return;
+      imgs.forEach((img, i) => {
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: 0xa35b6f,
+          metalness: 0.85,
+          roughness: 0.32,
+          transparent: true,
         });
-        const img = slot.querySelector("img");
-        if (img) {
-          gsap.to(img, {
-            filter: `blur(${p.blur}px)`,
-            duration,
-            delay,
-            ease: "power3.out",
-            overwrite: "auto",
-          });
-        }
-      };
-
-      slots.forEach((slot, i) => {
-        const p = poseFor(wrap(i, 0), W);
-        gsap.set(slot, {
-          xPercent: -50,
-          yPercent: -50,
-          x: p.x,
-          y: p.y + 70,
-          z: p.z - 240,
-          rotationY: p.rotY,
-          scale: p.scale * 0.92,
-          opacity: 0,
+        const tex = screenTexture(img);
+        const screenMat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          toneMapped: false,
         });
-        const img = slot.querySelector("img");
-        if (img) gsap.set(img, { filter: "blur(5px)" });
+
+        const group = new THREE.Group();
+        group.add(new THREE.Mesh(bodyGeo, bodyMat));
+        const screen = new THREE.Mesh(scrGeo, screenMat);
+        screen.position.z = BODY_D / 2 + 0.0135;
+        group.add(screen);
+
+        const btnMat = new THREE.MeshStandardMaterial({
+          color: 0x7d4453,
+          metalness: 0.95,
+          roughness: 0.28,
+          transparent: true,
+        });
+        const power = new THREE.Mesh(btnGeo, btnMat);
+        power.scale.y = 1.15;
+        power.position.set(BODY_W / 2 + 0.006, 0.38, 0);
+        group.add(power);
+        const volUp = new THREE.Mesh(btnGeo, btnMat);
+        volUp.position.set(-BODY_W / 2 - 0.006, 0.46, 0);
+        group.add(volUp);
+        const volDown = new THREE.Mesh(btnGeo, btnMat);
+        volDown.position.set(-BODY_W / 2 - 0.006, 0.28, 0);
+        group.add(volDown);
+
+        /* Entry state: below frame, invisible — the damp in the loop plays it in. */
+        const cur: Target = { x: 0, y: -1.6, z: -0.8, ry: 0, s: 0.9, op: 0 };
+        group.position.set(0, cur.y, cur.z);
+        group.scale.setScalar(cur.s);
+        group.visible = false;
+        scene.add(group);
+
+        phones.push({ group, bodyMat, screenMat, tex, cur, phase: i * 0.9 });
       });
 
-      applyDepth(slots, 0);
-
-      if (still) {
-        slots.forEach((slot, i) => settle(slot, i, 0, 0));
-        return;
-      }
-
+      /* Entry trigger */
       const play = () => {
-        slots.forEach((slot, i) => {
-          settle(slot, i, 1.2, Math.abs(wrap(i, 0)) * 0.06);
-        });
-        applyDepth(slots, 0);
+        started = true;
       };
-
-      /* A deep link can land with the stage already on screen, where a
-         ScrollTrigger would never fire its enter callback. */
       if (stage.getBoundingClientRect().top < window.innerHeight * 0.8) {
         play();
       } else {
         ScrollTrigger.create({
           trigger: stage,
-          start: "top 80%",
+          start: "top 82%",
           once: true,
           onEnter: play,
         });
       }
+    };
 
-      /* Idle drift lives on the inner wrapper so it never fights the carousel
-         transform on the slot itself. */
-      const floats = Array.from(stage.querySelectorAll<HTMLElement>(".dj-float"));
-      floats.forEach((el, i) => {
-        gsap.to(el, {
-          y: -8,
-          duration: 2.8 + i * 0.16,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut",
-          delay: 0.9 + i * 0.2,
-        });
+    Promise.all(
+      STEPS.map(
+        (s) =>
+          new Promise<HTMLImageElement>((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(img);
+            img.src = s.img;
+          }),
+      ),
+    ).then(build);
+
+    /* ------------------------------------------------------------- resizing */
+    const resize = () => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+      },
+      { rootMargin: "120px" },
+    );
+    io.observe(stage);
+
+    /* ---------------------------------------------------------- render loop */
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!inView || document.hidden) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      const lambda = reducedRef.current ? 100 : 4.2;
+
+      phones.forEach((p, i) => {
+        const d = wrap(i, focusRef.current);
+        const tgt = targetFor(d);
+
+        p.cur.x = THREE.MathUtils.damp(p.cur.x, tgt.x, lambda, dt);
+        p.cur.y = THREE.MathUtils.damp(p.cur.y, tgt.y, lambda, dt);
+        p.cur.z = THREE.MathUtils.damp(p.cur.z, tgt.z, lambda, dt);
+        p.cur.ry = THREE.MathUtils.damp(p.cur.ry, tgt.ry, lambda, dt);
+        p.cur.s = THREE.MathUtils.damp(p.cur.s, tgt.s, lambda, dt);
+        p.cur.op = THREE.MathUtils.damp(p.cur.op, tgt.op, lambda, dt);
+
+        const float =
+          started && !reducedRef.current
+            ? Math.sin(t * 0.85 + p.phase) * 0.035
+            : 0;
+
+        p.group.position.set(p.cur.x, p.cur.y + float, p.cur.z);
+        p.group.rotation.y = p.cur.ry;
+        p.group.rotation.x = float * 0.4;
+        p.group.scale.setScalar(p.cur.s);
+        p.group.visible = p.cur.op > 0.01 && started;
+
+        p.bodyMat.opacity = p.cur.op;
+        p.screenMat.opacity = p.cur.op;
       });
-    },
-    { scope: stageRef },
-  );
 
-  /* ------------------------------------------------------- focus transitions */
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      phones.forEach((p) => {
+        p.bodyMat.dispose();
+        p.tex.dispose();
+        p.screenMat.dispose();
+      });
+      bodyGeo.dispose();
+      scrGeo.dispose();
+      btnGeo.dispose();
+      scene.environment?.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  /* ------------------------------------------------------- card cross-fade */
+  const firstRun = useRef(true);
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
+    if (!contentRef.current) return;
     if (firstRun.current) {
       firstRun.current = false;
       return;
     }
-
-    const slots = Array.from(stage.querySelectorAll<HTMLElement>(".dj-slot"));
-    const W = stage.offsetWidth;
-    const duration = reduced ? 0 : 0.9;
-    applyDepth(slots, focus);
-
-    slots.forEach((slot, i) => {
-      const p = poseFor(wrap(i, focus), W);
-      gsap.to(slot, {
-        x: p.x,
-        y: p.y,
-        z: p.z,
-        rotationY: p.rotY,
-        scale: p.scale,
-        opacity: p.opacity,
-        duration,
-        ease: "power3.inOut",
-        overwrite: "auto",
-      });
-      const img = slot.querySelector("img");
-      if (img) {
-        gsap.to(img, {
-          filter: `blur(${p.blur}px)`,
-          duration,
-          ease: "power3.inOut",
-          overwrite: "auto",
-        });
-      }
-    });
-  }, [focus, reduced]);
-
-  /* ------------------------------------------------------------ resize reflow */
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    let raf = 0;
-    const onResize = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const W = stage.offsetWidth;
-        const slots = Array.from(stage.querySelectorAll<HTMLElement>(".dj-slot"));
-        slots.forEach((slot, i) => {
-          const p = poseFor(wrap(i, focus), W);
-          gsap.set(slot, {
-            x: p.x,
-            y: p.y,
-            z: p.z,
-            rotationY: p.rotY,
-            scale: p.scale,
-            opacity: p.opacity,
-          });
-        });
-      });
-    };
-
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(raf);
-    };
-  }, [focus]);
-
-  /* --------------------------------------------------------- card cross-fade */
-  useEffect(() => {
-    if (!contentRef.current || reduced) return;
+    if (reduced) return;
     gsap.fromTo(
       contentRef.current,
       { opacity: 0, y: 12 },
@@ -389,38 +477,17 @@ export default function DeliveryJourney() {
         >
           {/* ------------------------------------------------------- 3D stage */}
           <div
-            className="dj-mask"
+            ref={stageRef}
+            className="dj-stage3d"
             role="group"
             aria-roledescription="carousel"
             aria-label="Ridely app delivery stages"
             tabIndex={0}
             onKeyDown={onKeyDown}
           >
-            <div ref={stageRef} className="dj-stage">
-              <div aria-hidden="true" className="dj-glow" />
-              <div aria-hidden="true" className="dj-floor" />
-
-              {STEPS.map((s, i) => (
-                <div
-                  key={s.tag}
-                  className="dj-slot"
-                  data-step={i}
-                  aria-hidden={i !== focus}
-                >
-                  <div className="dj-float">
-                    <img
-                      src={s.img}
-                      alt={`${s.title} — Ridely app screen`}
-                      width={771}
-                      height={1450}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div aria-hidden="true" className="dj-glow" />
+            <div aria-hidden="true" className="dj-floor" />
+            <canvas ref={canvasRef} className="dj-canvas" />
           </div>
 
           {/* --------------------------------------------------- explanation */}

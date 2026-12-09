@@ -407,7 +407,7 @@ export function GlobeDemo() {
             One city at a time, then the map.
           </h2>
           <p className="rd-body mx-auto mt-4 max-w-xl text-base text-muted md:text-lg">
-            Born in <span className="font-medium text-ink">Port Harcourt</span>,
+            Born in <span className="font-medium text-ink"> Benin City</span>,
             scaling across{" "}
             <span className="font-medium text-ink">Nigeria</span> and beyond.
             Ridely is building the infrastructure for smarter, faster deliveries

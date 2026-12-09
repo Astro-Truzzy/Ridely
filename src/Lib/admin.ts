@@ -126,6 +126,7 @@ export interface WaitlistSignup {
   sex: string | null;
   age: number | null;
   phone: string | null;
+  referral_source: string | null;
   created_at: string;
 }
 
@@ -136,11 +137,13 @@ export function fetchDashboardStats() {
 export function fetchWaitlistSignups(params?: {
   role?: string;
   search?: string;
+  limit?: number;
   offset?: number;
 }) {
   const query = new URLSearchParams();
   if (params?.role) query.set("role", params.role);
   if (params?.search) query.set("search", params.search);
+  if (params?.limit) query.set("limit", String(params.limit));
   if (params?.offset) query.set("offset", String(params.offset));
   const qs = query.toString();
   return adminFetch<{ signups: WaitlistSignup[]; total: number }>(

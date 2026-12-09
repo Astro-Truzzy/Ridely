@@ -10,10 +10,8 @@ type MetricKey,
 type MetricPanel,
 fetchDashboardStats,
 fetchPendingRiderVerifications,
-fetchWaitlistSignups,
 type AppMetrics,
 type DashboardStats,
-type WaitlistSignup,
 } from "../../Lib/admin";
 import { useAdminQuery } from "./lib/query";
 import {
@@ -40,7 +38,6 @@ const active = resolveSection(get("tab"), role);
 
 const [stats, setStats] = useState<DashboardStats | null>(null);
 const [metrics, setMetrics] = useState<AppMetrics | null>(null);
-const [signups, setSignups] = useState<WaitlistSignup[]>([]);
 const [pendingCount, setPendingCount] = useState(0);
 const [loading, setLoading] = useState(true);
 const [refreshing, setRefreshing] = useState(false);
@@ -56,12 +53,8 @@ const loadData = useCallback(async () => {
 setRefreshing(true);
 setError("");
 try {
-const [statsData, waitlistData] = await Promise.all([
-fetchDashboardStats(),
-fetchWaitlistSignups({}),
-]);
+const statsData = await fetchDashboardStats();
 setStats(statsData);
-setSignups(waitlistData.signups);
 try {
 const pending = await fetchPendingRiderVerifications({ status: "pending", limit: 1, offset: 0 });
 setPendingCount(pending.total);
@@ -183,7 +176,7 @@ switch (active) {
 case "overview":
 return <Overview stats={stats} metrics={metrics} />;
 case "users":
-return <Users metrics={metrics} signups={signups} role={role} onAuthError={goToLogin} />;
+return <Users metrics={metrics} role={role} onAuthError={goToLogin} />;
 case "deliveries":
 return (
 <div className="space-y-8">

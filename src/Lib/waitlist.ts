@@ -8,6 +8,7 @@ export interface WaitlistSignup {
   sex?: string;
   age?: string;
   phone?: string;
+  referral_source?: string;
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
