@@ -27,18 +27,16 @@ export default function JoinWaitlistSection({
       seam
       innerClassName="relative overflow-hidden py-20 md:py-28"
     >
-      {/* Section wallpaper — pinned to the right so the phone stays visible */}
-      <img
+      {/* Section wallpaper */}
+      <div
         aria-hidden="true"
-        src="/images/Holding Phone.png"
-        alt=""
-        className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto max-w-none select-none"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-[url('/images/Holding%20Phone.png')]"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 to-white/25"
       />
-      <div className="relative mx-auto max-w-6xl px-4 md:mx-0 md:px-8 lg:pl-12">
+      <div className="relative mx-auto max-w-6xl px-4 md:px-8">
         <Reveal>
           <div className="rd-card overflow-hidden">
             <div className="grid md:grid-cols-[1.25fr_auto] md:items-center">

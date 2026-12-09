@@ -31,7 +31,7 @@ const StatsBar = lazy(() => import("./Components/StatsBar"));
 const Process = lazy(() => import("./Components/Process/Process"));
 const HeroHighlightDemo = lazy(() => import("./Components/hero-highlight-demo"));
 const PrioritySec = lazy(() => import("./Components/PrioritySec"));
-const Testimonials = lazy(() => import("./Components/Testimonials"));
+const DeliveryJourney = lazy(() => import("./Components/DeliveryJourney"));
 const GlobeDemo = lazy(() =>
   import("./Components/UI/globe-demo").then((m) => ({ default: m.GlobeDemo }))
 );
@@ -105,8 +105,8 @@ function MarketingSiteContent() {
                   <Process />
                   <HeroHighlightDemo />
                   <PrioritySec />
-                  <div id="testimonials" className="scroll-mt-28">
-                    <Testimonials />
+                  <div id="journey" className="scroll-mt-28">
+                    <DeliveryJourney />
                   </div>
                 </Suspense>
               </LazyMount>

@@ -699,3 +699,150 @@ body {
   background-color: var(--blue-press);
   box-shadow: -5px 6px 20px 0px rgba(11, 14, 19, 0.28);
 }
+
+/* ------------------------------------------------- delivery journey stage ---- */
+/* A 3D coverflow of phone mockups. The stage owns the perspective, each slot
+   carries the carousel transform, and the inner float wrapper carries the idle
+   drift — three layers so no two tweens ever write the same property. */
+.dj-mask {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  );
+}
+
+.dj-stage {
+  --pw: clamp(140px, 20vw, 232px);
+  position: relative;
+  height: clamp(340px, 42vw, 520px);
+  perspective: 1800px;
+  perspective-origin: 50% 46%;
+}
+
+/* z-index is pinned to the slot's 3D depth: browsers ignore z-order across a
+   preserve-3d parent, so without this the back-to-front ordering is left to
+   the compositor and phones can paint over the focused one. */
+.dj-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pw) * 1.2225);
+  transform-style: preserve-3d;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.dj-slot { z-index: 1; }
+
+.dj-float {
+  will-change: transform;
+  filter: drop-shadow(0 24px 32px rgba(11, 14, 19, 0.16));
+}
+
+.dj-float img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dj-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: calc(var(--pw) * 2.7);
+  height: calc(var(--pw) * 2.7);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(31, 107, 255, 0.15) 0%,
+    rgba(31, 107, 255, 0.05) 44%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.dj-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: calc(var(--pw) * 1.45);
+  height: calc(var(--pw) * 0.15);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(11, 14, 19, 0.2) 0%,
+    transparent 70%
+  );
+  filter: blur(9px);
+  pointer-events: none;
+}
+
+.dj-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dj-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.dj-dot:hover {
+  color: var(--ink);
+}
+
+.dj-dot.is-on {
+  color: var(--blue);
+  background: var(--blue-tint);
+  border-color: var(--blue-line);
+}
+
+.dj-progress {
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.dj-progress-bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-float {
+    filter: none;
+  }
+}

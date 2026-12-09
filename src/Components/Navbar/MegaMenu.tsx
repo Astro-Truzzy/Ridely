@@ -152,7 +152,7 @@ const MENU_CONTENT: Record<MenuTab, LinkColumn[]> = {
     {
       heading: "Community",
       links: [
-        { label: "Testimonials", to: "/#testimonials", bold: true },
+        { label: "App journey", to: "/#journey", bold: true },
         { label: "Coverage map", to: "/delivery-benin-city#areas" },
         { label: "Cities", to: "/intercity-delivery#routes" },
         { label: "Join waitlist", action: "waitlist", role: "customer" },
